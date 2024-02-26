@@ -4,11 +4,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Slang.IDE.Views"
+        xmlns:local="clr-namespace:Slang.IDE.Views" xmlns:wpfcontrols="clr-namespace:Slang.IDE.Helper.WpfControls"
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
-        Title="WinStartup" Height="450" Width="800">
+        Title="Startup" Height="450" Width="800">
 
     
 
@@ -22,32 +22,37 @@
             </ContextMenu>
         </Grid.ContextMenu>
 
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="6*"/>
-            <ColumnDefinition Width="6*"/>
-        </Grid.ColumnDefinitions>
-        
-        <GroupBox Grid.Column="0" Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
+
+        <GroupBox>
             <GroupBox.Header>
-                <Label Content="Recent Project" Foreground="{DynamicResource Text}"/>
-            </GroupBox.Header>
-            <ScrollViewer>
-                <StackPanel>
-                    <Button Content="Recent Project #1" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #2" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #3" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #4" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #5" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #6" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
-                    <Button Content="Recent Project #7" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}" Height="60" Margin="5"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontWeight="DemiBold">Recent Projects</TextBlock>
                 </StackPanel>
-            </ScrollViewer>
+            </GroupBox.Header>
+            <WrapPanel Orientation="Horizontal" >
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+                <wpfcontrols:RecentProject/>
+            </WrapPanel>
         </GroupBox>
 
-        <StackPanel Grid.Column="1">
-            <Button x:Name="BtnNewProject" Content="New Project" Height="70" Margin="5,130,5,5" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}"/>
-            <Button x:Name="BtnOpenProject" Content="Load Project" Height="70" Margin="5,5,5,5" Background="{DynamicResource Background}" Foreground="{DynamicResource Text}"/>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="btnLoadAProject" Content="Load a Project" HorizontalAlignment="Right" Height="32" Padding="5" Margin="5"/>
+        <Button x:Name="btnCreateNewProject" Content="Create new Project"  HorizontalAlignment="Right" Height="32" Padding="5" Margin="5"/>
+            
         </StackPanel>
-
     </Grid>
 </Window>

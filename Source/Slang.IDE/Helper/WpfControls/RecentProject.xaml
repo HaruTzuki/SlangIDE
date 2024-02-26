@@ -1,0 +1,15 @@
+﻿<UserControl x:Class="Slang.IDE.Helper.WpfControls.RecentProject"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Slang.IDE.Helper.WpfControls"
+             mc:Ignorable="d" 
+             d:DesignHeight="100" d:DesignWidth="150">
+    <Grid>
+        <StackPanel Orientation="Vertical">
+            <Button x:Name="btnStartProject" Content="Slang" Margin="5" Height="64" Width="64"/>
+            <TextBlock x:Name="txtbProjectName" HorizontalAlignment="Center">New Project</TextBlock>
+        </StackPanel>
+    </Grid>
+</UserControl>

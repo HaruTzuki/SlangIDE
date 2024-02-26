@@ -10,9 +10,13 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown"
         WindowStartupLocation="CenterScreen"
         Loaded="Window_Loaded"
-        Title="WinSplashScreen" Height="450" Width="600">
+        Title="WinSplashScreen" Height="400" Width="600">
     <Grid>
-        <Image x:Name="imgSplashScreen" Source="/Resources/slang_ide.png" Width="350"/>
-        <Label x:Name="lblTitle" Content="IDE" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="72" FontWeight="Bold" Margin="350, 300, 0, 0"/>
+        <Image x:Name="imgSplashScreen" Source="pack://application:,,,/resources/new_ide_logo.png"/>
+        <StackPanel VerticalAlignment="Bottom" Margin="5">
+        <Label x:Name="lblTitle" Content="Slang IDE" FontFamily="Cascadia Mono" Foreground="WhiteSmoke" VerticalAlignment="Bottom" HorizontalAlignment="Left" FontSize="24" FontWeight="DemiBold"/>
+        <Label x:Name="lblSubTitle" Content="An experimental Code Editor" FontFamily="Cascadia Mono" Foreground="WhiteSmoke" VerticalAlignment="Bottom" HorizontalAlignment="Left" FontSize="14" FontWeight="Normal"/>
+            
+        </StackPanel>
     </Grid>
 </Window>

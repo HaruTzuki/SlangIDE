@@ -35,11 +35,14 @@ namespace Slang.IDE.Views
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            await Task.Delay(1);
+            await Task.Delay(1000);
+            // Check if Database exists or it must be created.
 
-            // Create Database and Tables
-            //var sqlite = new Dblite();
-            //sqlite.CreateModel();
+            // Check if Slang Compiler is in right place.
+
+            // Check if External Programs are correct.
+
+            // Open next Window base on Arguments
 
             if(_args.Length > 0)
             {
@@ -49,6 +52,19 @@ namespace Slang.IDE.Views
             {
                 await OpenFromApp();
             }
+
+            // Create Database and Tables
+            //var sqlite = new Dblite();
+            //sqlite.CreateModel();
+
+            //if(_args.Length > 0)
+            //{
+            //    await OpenFromFile();
+            //}
+            //else
+            //{
+            //    await OpenFromApp();
+            //}
         }
 
         private Task OpenFromFile()
@@ -58,6 +74,7 @@ namespace Slang.IDE.Views
 
         private Task OpenFromApp()
         {
+
             var window = new WinStartup();
             this.Hide();
             window.ShowDialog();

@@ -18,6 +18,9 @@ public partial class StartupViewModel : ViewModelBase
     /// <summary>Set by the window: shows the platform file picker and returns the chosen path.</summary>
     public Func<Task<string?>>? PickProjectFile { get; set; }
 
+    /// <summary>Set by the window: shows the New project dialog and returns the created .slangproject path.</summary>
+    public Func<Task<string?>>? ShowNewProjectDialog { get; set; }
+
     public ObservableCollection<RecentProjectItemViewModel> Items { get; } = new();
 
     public string Version => AppInfo.Version;
@@ -52,6 +55,21 @@ public partial class StartupViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(path))
         {
             Open(path);
+        }
+    }
+
+    [RelayCommand]
+    private async Task NewProject()
+    {
+        if (ShowNewProjectDialog is null)
+        {
+            return;
+        }
+
+        var created = await ShowNewProjectDialog();
+        if (!string.IsNullOrEmpty(created))
+        {
+            Open(created);
         }
     }
 

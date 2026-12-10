@@ -1,7 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+        xmlns:local="using:Slang.IDE.Avalonia.Views"
         x:Class="Slang.IDE.Avalonia.Views.MainWindow"
+        x:Name="Root"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Icon="avares://slangide/Assets/slang_ide.ico"
@@ -23,16 +25,16 @@
                 </MenuItem>
 
                 <MenuItem Header="_Edit">
-                    <MenuItem Header="Save" IsEnabled="False" InputGesture="Ctrl+S" />
-                    <MenuItem Header="Save All" IsEnabled="False" InputGesture="Ctrl+Shift+S" />
+                    <MenuItem Header="Save" Command="{Binding SaveCommand}" HotKey="Ctrl+S" />
+                    <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" HotKey="Ctrl+Shift+S" />
                     <Separator />
                     <MenuItem Header="_Find &amp; Replace">
                         <MenuItem Header="_Quick Find" IsEnabled="False" InputGesture="Ctrl+F" />
                         <MenuItem Header="_Advanced Find" IsEnabled="False" InputGesture="Ctrl+Shift+F" />
                     </MenuItem>
                     <Separator />
-                    <MenuItem Header="Undo" IsEnabled="False" InputGesture="Ctrl+Z" />
-                    <MenuItem Header="Redo" IsEnabled="False" InputGesture="Ctrl+Y" />
+                    <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+                    <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
                     <Separator />
                     <MenuItem Header="Cut" IsEnabled="False" InputGesture="Ctrl+X" />
                     <MenuItem Header="Copy" IsEnabled="False" InputGesture="Ctrl+C" />
@@ -71,6 +73,7 @@
                 <TextBlock Text="{Binding StatusMessage}" Foreground="White" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                    <TextBlock Foreground="White" Text="{Binding Zoom}" />
                     <TextBlock Foreground="White" Text="{Binding Line, StringFormat='Line: {0}'}" />
                     <TextBlock Foreground="White" Text="{Binding Column, StringFormat='Col: {0}'}" />
                     <TextBlock Foreground="White" Text="{Binding Position, StringFormat='Pos: {0}'}" />
@@ -82,17 +85,17 @@
         <Border DockPanel.Dock="Top" Background="{StaticResource SlangSidebarBackgroundBrush}"
                 BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4">
             <StackPanel Orientation="Horizontal">
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Undo (Ctrl+Z)">
+                <Button Classes="tool" Command="{Binding UndoCommand}" ToolTip.Tip="Undo (Ctrl+Z)">
                     <Image Source="avares://slangide/Assets/Icons/undo.png" Width="22" Height="22" />
                 </Button>
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Redo (Ctrl+Y)">
+                <Button Classes="tool" Command="{Binding RedoCommand}" ToolTip.Tip="Redo (Ctrl+Y)">
                     <Image Source="avares://slangide/Assets/Icons/redo.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Save (Ctrl+S)">
+                <Button Classes="tool" Command="{Binding SaveCommand}" ToolTip.Tip="Save (Ctrl+S)">
                     <Image Source="avares://slangide/Assets/Icons/save.png" Width="22" Height="22" />
                 </Button>
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Save All (Ctrl+Shift+S)">
+                <Button Classes="tool" Command="{Binding SaveAllCommand}" ToolTip.Tip="Save All (Ctrl+Shift+S)">
                     <Image Source="avares://slangide/Assets/Icons/save_all.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
@@ -160,15 +163,44 @@
 
             <GridSplitter Grid.Column="1" Width="1" Background="{StaticResource SlangBorderBrush}" ResizeDirection="Columns" />
 
-            <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-                <Border Width="140" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center">
-                    <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
-                </Border>
-                <TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
-                           Foreground="{StaticResource SlangTextBrush}" Margin="0,10,0,0" />
-                <TextBlock Text="{Binding ProjectFile}" Classes="muted" HorizontalAlignment="Center" />
-                <TextBlock Text="The editor is coming in the next step." Classes="muted" HorizontalAlignment="Center" Margin="0,14,0,0" />
-            </StackPanel>
+            <Grid Grid.Column="2">
+                <TabControl ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                            IsVisible="{Binding HasTabs}" Padding="0">
+                    <TabControl.Styles>
+                        <Style Selector="TabItem">
+                            <Setter Property="FontSize" Value="13" />
+                            <Setter Property="MinHeight" Value="34" />
+                            <Setter Property="Padding" Value="12,0" />
+                        </Style>
+                    </TabControl.Styles>
+                    <TabControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EditorTabViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Header}" VerticalAlignment="Center" />
+                                <Button Classes="tool" Padding="3" MinWidth="0" MinHeight="0" Content="✕" FontSize="11"
+                                        Command="{Binding #Root.((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="Close" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </TabControl.ItemTemplate>
+                    <TabControl.ContentTemplate>
+                        <DataTemplate x:DataType="vm:EditorTabViewModel">
+                            <local:EditorView />
+                        </DataTemplate>
+                    </TabControl.ContentTemplate>
+                </TabControl>
+
+                <StackPanel IsVisible="{Binding HasNoTabs}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                    <Border Width="140" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center">
+                        <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
+                    </Border>
+                    <TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               Foreground="{StaticResource SlangTextBrush}" Margin="0,10,0,0" />
+                    <TextBlock Text="{Binding ProjectFile}" Classes="muted" HorizontalAlignment="Center" />
+                    <TextBlock Text="Double click a file in the explorer to edit it." Classes="muted"
+                               HorizontalAlignment="Center" Margin="0,14,0,0" />
+                </StackPanel>
+            </Grid>
         </Grid>
     </DockPanel>
 </Window>

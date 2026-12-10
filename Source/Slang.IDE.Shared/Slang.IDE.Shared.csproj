@@ -6,7 +6,7 @@
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<BaseOutputPath>C:\SlangIDE</BaseOutputPath>
+		<BaseOutputPath Condition="'$(OS)' == 'Windows_NT'">C:\SlangIDE</BaseOutputPath>
 	</PropertyGroup>
 
 

@@ -11,7 +11,7 @@
 		<AssemblyName>slangdev</AssemblyName>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
-		<BaseOutputPath>C:\SlangIDE</BaseOutputPath>
+		<BaseOutputPath Condition="'$(OS)' == 'Windows_NT'">C:\SlangIDE</BaseOutputPath>
 		<ApplicationIcon>slang_ide.ico</ApplicationIcon>
 	</PropertyGroup>
 
@@ -34,8 +34,6 @@
 		<PackageReference Include="Scintilla.NET" Version="5.3.2.9" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="ObjectListView.Official" Version="2.9.1" />
-		<PackageReference Include="SQLite.Net.Standard" Version="1.0.0" />
-		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.5" />
 	</ItemGroup>
 
 	<ItemGroup>

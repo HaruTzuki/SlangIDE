@@ -18,7 +18,7 @@ namespace IDE.Views
             var selectedProjectType = ReadPredefineProject(this.TemplatesListView.SelectedItems[0].Tag.ToString()!);
             selectedProjectType.Name = TxtProjectName.Text;
 
-            Functions.CreateProject(TxtFilePath.Text, TxtProjectName.Text, selectedProjectType);
+            ProjectService.CreateProject(TxtFilePath.Text, TxtProjectName.Text, selectedProjectType);
 
 
             var form = new FrmMain();

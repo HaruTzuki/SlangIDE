@@ -4,10 +4,47 @@
              xmlns:ae="using:AvaloniaEdit"
              x:Class="Slang.IDE.Avalonia.Views.EditorView"
              x:DataType="vm:EditorTabViewModel">
+    <Grid>
     <ae:TextEditor x:Name="Editor"
                    Background="{StaticResource SlangEditorBackgroundBrush}"
                    Foreground="{StaticResource SlangTextBrush}"
                    LineNumbersForeground="#616161"
                    ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                    WordWrap="False" Padding="4,0" />
+
+    <!-- Find / replace bar -->
+    <Border DataContext="{Binding Find}" x:DataType="vm:FindViewModel" IsVisible="{Binding IsOpen}"
+            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0" Padding="10,8" CornerRadius="8"
+            Background="{StaticResource SlangPanelBackgroundBrush}" BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="1"
+            BoxShadow="0 4 14 0 #66000000">
+        <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBox x:Name="FindBox" Width="230" PlaceholderText="Find" Text="{Binding FindText, Mode=TwoWay}" Padding="8,5">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}" />
+                        <KeyBinding Gesture="Shift+Enter" Command="{Binding FindPreviousCommand}" />
+                        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <ToggleButton Classes="findOption" Content="Aa" IsChecked="{Binding MatchCase, Mode=TwoWay}" ToolTip.Tip="Match case" />
+                <ToggleButton Classes="findOption" Content="W" IsChecked="{Binding WholeWord, Mode=TwoWay}" ToolTip.Tip="Whole word" />
+                <ToggleButton Classes="findOption" Content=".*" IsChecked="{Binding UseRegex, Mode=TwoWay}" ToolTip.Tip="Regular expression" />
+                <Button Classes="tool" Content="↑" Command="{Binding FindPreviousCommand}" ToolTip.Tip="Previous (Shift+Enter)" />
+                <Button Classes="tool" Content="↓" Command="{Binding FindNextCommand}" ToolTip.Tip="Next (Enter)" />
+                <Button Classes="tool" Content="✕" Command="{Binding CloseCommand}" ToolTip.Tip="Close (Esc)" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowReplace}">
+                <TextBox Width="230" PlaceholderText="Replace" Text="{Binding ReplaceText, Mode=TwoWay}" Padding="8,5">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding ReplaceCommand}" />
+                        <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Classes="tool" Content="Replace" Command="{Binding ReplaceCommand}" Padding="8,4" />
+                <Button Classes="tool" Content="Replace all" Command="{Binding ReplaceAllCommand}" Padding="8,4" />
+            </StackPanel>
+            <TextBlock Text="{Binding Status}" Classes="muted" FontSize="12" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+    </Border>
+    </Grid>
 </UserControl>

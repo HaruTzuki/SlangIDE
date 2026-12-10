@@ -29,9 +29,10 @@
                     <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" HotKey="Ctrl+Shift+S" />
                     <Separator />
                     <MenuItem Header="_Find &amp; Replace">
-                        <MenuItem Header="_Quick Find" IsEnabled="False" InputGesture="Ctrl+F" />
-                        <MenuItem Header="_Advanced Find" IsEnabled="False" InputGesture="Ctrl+Shift+F" />
+                        <MenuItem Header="_Quick Find" Command="{Binding QuickFindCommand}" HotKey="Ctrl+F" />
+                        <MenuItem Header="_Advanced Find" Command="{Binding AdvancedFindCommand}" HotKey="Ctrl+Shift+F" />
                     </MenuItem>
+                    <MenuItem Header="_Go to Line..." Command="{Binding GoToLineCommand}" HotKey="Ctrl+G" />
                     <Separator />
                     <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
                     <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
@@ -42,8 +43,13 @@
                     <MenuItem Header="Select All" IsEnabled="False" InputGesture="Ctrl+A" />
                     <Separator />
                     <MenuItem Header="Bookmarks">
-                        <MenuItem Header="Toggle Bookmark" IsEnabled="False" InputGesture="Ctrl+K" />
-                        <MenuItem Header="Remove all Bookmarks" IsEnabled="False" InputGesture="Ctrl+D" />
+                        <MenuItem Header="Toggle Bookmark" Command="{Binding ToggleBookmarkCommand}" HotKey="Ctrl+K" />
+                        <MenuItem Header="Next Bookmark" Command="{Binding NextBookmarkCommand}" HotKey="F2" />
+                        <MenuItem Header="Previous Bookmark" Command="{Binding PreviousBookmarkCommand}" HotKey="Shift+F2" />
+                        <MenuItem Header="Remove all Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" HotKey="Ctrl+D" />
+                    </MenuItem>
+                    <MenuItem Header="Breakpoints">
+                        <MenuItem Header="Toggle Breakpoint" Command="{Binding ToggleBreakpointCommand}" HotKey="F9" />
                     </MenuItem>
                 </MenuItem>
 
@@ -109,10 +115,10 @@
                     <Image Source="avares://slangide/Assets/Icons/run.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">
+                <Button Classes="tool" Command="{Binding ToggleBookmarkCommand}" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">
                     <Image Source="avares://slangide/Assets/Icons/bookmark_insert.png" Width="22" Height="22" />
                 </Button>
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Delete all Bookmarks from all files">
+                <Button Classes="tool" Command="{Binding RemoveAllBookmarksCommand}" ToolTip.Tip="Delete all Bookmarks from all files">
                     <Image Source="avares://slangide/Assets/Icons/bookmark_delete_all.png" Width="22" Height="22" />
                 </Button>
             </StackPanel>

@@ -23,6 +23,7 @@ public partial class MainWindowViewModel : ViewModelBase
         _selectedTool = Layout.SelectedTool;
 
         Output.WriteLine("=== Slang IDE Output ===", OutputViewModel.ErrorBrush);
+        RefreshMarkerLists();
         Bookmarks.NavigateRequested += OpenLocation;
         Breakpoints.NavigateRequested += OpenLocation;
     }
@@ -127,8 +128,13 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private FileExplorerViewModel? _explorer;
 
+    private IDialogService? _dialogs;
+    private readonly FindViewModel _find = new();
+    private readonly Dictionary<Guid, IReadOnlyList<int>> _breakpointLines = new();
+
     public void AttachExplorer(IDialogService dialogs)
     {
+        _dialogs = dialogs;
         var explorer = new FileExplorerViewModel(dialogs);
         explorer.StatusChanged += message => StatusMessage = message;
         explorer.FileOpenRequested += OpenFile;
@@ -184,8 +190,18 @@ public partial class MainWindowViewModel : ViewModelBase
             value.Document.UndoStack.PropertyChanged += OnUndoStackChanged;
         }
 
+        _find.Tab = value;
+        if (value is null)
+        {
+            _find.IsOpen = false;
+        }
+
         RaiseCaretChanged();
         SaveAllCommand.NotifyCanExecuteChanged();
+        foreach (var command in new[] { ToggleBookmarkCommand, ToggleBreakpointCommand, NextBookmarkCommand, PreviousBookmarkCommand, QuickFindCommand, AdvancedFindCommand, GoToLineCommand })
+        {
+            command.NotifyCanExecuteChanged();
+        }
     }
 
     private void OnSelectedTabPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -234,7 +250,11 @@ public partial class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var tab = new EditorTabViewModel(id, name);
+            var tab = new EditorTabViewModel(id, name, _find);
+            tab.Bookmarks.Set(SafeBookmarkLines(id));
+            tab.Breakpoints.Set(_breakpointLines.GetValueOrDefault(id) ?? Array.Empty<int>());
+            tab.Bookmarks.Changed += () => SyncMarkers(tab);
+            tab.Breakpoints.Changed += () => SyncMarkers(tab);
             tab.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(EditorTabViewModel.IsDirty))
@@ -264,6 +284,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void RemoveTab(EditorTabViewModel tab)
     {
+        SyncMarkers(tab);
         var index = Tabs.IndexOf(tab);
         Tabs.Remove(tab);
         if (SelectedTab == tab || SelectedTab is null)
@@ -272,6 +293,134 @@ public partial class MainWindowViewModel : ViewModelBase
         }
 
         OnTabsChanged();
+    }
+
+    // ---- Bookmarks, breakpoints, find ---------------------------------------------------------
+
+    private static IReadOnlyList<int> SafeBookmarkLines(Guid fileId)
+    {
+        try
+        {
+            return ProjectBookmarks.LoadAll().Where(b => b.FileId == fileId).Select(b => b.Line).ToList();
+        }
+        catch
+        {
+            return Array.Empty<int>();
+        }
+    }
+
+    /// <summary>Stores the current lines of a tab's marks (they move with the text) and refreshes the tool windows.</summary>
+    private void SyncMarkers(EditorTabViewModel tab)
+    {
+        try
+        {
+            ProjectBookmarks.SetLines(tab.FileId, tab.Bookmarks.Lines);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not save the bookmarks: {ex.Message}";
+        }
+
+        _breakpointLines[tab.FileId] = tab.Breakpoints.Lines;
+        RefreshMarkerLists();
+    }
+
+    private void RefreshMarkerLists()
+    {
+        Bookmarks.Items.Clear();
+        try
+        {
+            foreach (var b in ProjectBookmarks.LoadAll())
+            {
+                Bookmarks.Items.Add(new CodeLocation(b.Name, RelativePath(b.FileId, b.FilePath), b.Line, b.FileId));
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not read the bookmarks: {ex.Message}";
+        }
+
+        Breakpoints.Items.Clear();
+        var number = 0;
+        foreach (var (fileId, lines) in _breakpointLines.OrderBy(p => RelativePath(p.Key, string.Empty), StringComparer.OrdinalIgnoreCase))
+        {
+            foreach (var line in lines)
+            {
+                Breakpoints.Items.Add(new CodeLocation($"Breakpoint {++number}", RelativePath(fileId, string.Empty), line, fileId));
+            }
+        }
+    }
+
+    private static string RelativePath(Guid fileId, string fallback) => ProjectItems.Find(fileId)?.FilePath ?? fallback;
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void ToggleBookmark() => SelectedTab!.Bookmarks.Toggle(SelectedTab.Line);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void ToggleBreakpoint() => SelectedTab!.Breakpoints.Toggle(SelectedTab.Line);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void NextBookmark() => MoveToBookmark(SelectedTab!.Bookmarks.Next(SelectedTab.Line));
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void PreviousBookmark() => MoveToBookmark(SelectedTab!.Bookmarks.Previous(SelectedTab.Line));
+
+    private void MoveToBookmark(int? line)
+    {
+        if (line is { } l)
+        {
+            SelectedTab!.GoToLine(l);
+        }
+        else
+        {
+            StatusMessage = "No bookmarks in this file";
+        }
+    }
+
+    [RelayCommand]
+    private void RemoveAllBookmarks()
+    {
+        try
+        {
+            ProjectBookmarks.RemoveAll();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not remove the bookmarks: {ex.Message}";
+            return;
+        }
+
+        foreach (var tab in Tabs)
+        {
+            tab.Bookmarks.Clear();
+        }
+
+        RefreshMarkerLists();
+        StatusMessage = "All bookmarks removed";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void QuickFind() => _find.Open(withReplace: false);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void AdvancedFind() => _find.Open(withReplace: true);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private async Task GoToLine()
+    {
+        if (_dialogs is null || SelectedTab is not { } tab)
+        {
+            return;
+        }
+
+        var max = tab.Document.LineCount;
+        var answer = await _dialogs.PromptAsync("Go to line", $"Line number (1 - {max})", tab.Line.ToString(), "Go",
+            text => int.TryParse(text.Trim(), out var n) && n >= 1 && n <= max ? null : $"Enter a number from 1 to {max}.");
+
+        if (answer is not null && int.TryParse(answer.Trim(), out var line))
+        {
+            tab.GoToLine(line);
+        }
     }
 
     private bool CanUseSelectedTab() => SelectedTab is not null;
@@ -296,6 +445,7 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             tab.Save();
+            SyncMarkers(tab);
             StatusMessage = $"Saved {tab.Title}";
         }
         catch (Exception ex)

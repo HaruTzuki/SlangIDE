@@ -1,0 +1,16 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <!-- Colours taken from the WinForms IDE -->
+        <Color x:Key="SlangWindowBackground">#1F1F1F</Color>
+        <Color x:Key="SlangPanelBackground">#252525</Color>
+        <Color x:Key="SlangEditorBackground">#313131</Color>
+        <Color x:Key="SlangAccent">#1F88D9</Color>
+        <Color x:Key="SlangText">#F5F5F5</Color>
+        <SolidColorBrush x:Key="SlangWindowBackgroundBrush" Color="{StaticResource SlangWindowBackground}" />
+        <SolidColorBrush x:Key="SlangPanelBackgroundBrush" Color="{StaticResource SlangPanelBackground}" />
+        <SolidColorBrush x:Key="SlangEditorBackgroundBrush" Color="{StaticResource SlangEditorBackground}" />
+        <SolidColorBrush x:Key="SlangAccentBrush" Color="{StaticResource SlangAccent}" />
+        <SolidColorBrush x:Key="SlangTextBrush" Color="{StaticResource SlangText}" />
+    </Styles.Resources>
+</Styles>

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+        x:Class="Slang.IDE.Avalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Icon="avares://slangide/Assets/slang_ide.ico"
+        Width="1100" Height="700"
+        Background="{StaticResource SlangWindowBackgroundBrush}">
+    <Grid RowDefinitions="*,Auto">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+            <Image Source="avares://slangide/Assets/logo.png" Width="256" />
+            <TextBlock Text="{Binding Title}" FontSize="20" HorizontalAlignment="Center"
+                       Foreground="{StaticResource SlangTextBrush}" />
+        </StackPanel>
+        <Border Grid.Row="1" Background="{StaticResource SlangAccentBrush}" Padding="8,4">
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource SlangTextBrush}" />
+        </Border>
+    </Grid>
+</Window>

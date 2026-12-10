@@ -36,6 +36,7 @@ public partial class EditorView : UserControl
         area.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#3A3A3D")), 0);
 
         area.Caret.PositionChanged += (_, _) => PublishCaret();
+        area.SelectionChanged += (_, _) => PublishSelection();
         Editor.AddHandler(PointerWheelChangedEvent, OnWheel, handledEventsToo: false, routes: global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
         Editor.KeyDown += OnKeyDown;
 
@@ -58,6 +59,22 @@ public partial class EditorView : UserControl
         }
 
         Editor.Document = _tab.Document;
+
+        // gutter: bookmarks first, then breakpoints, then the line numbers
+        Editor.TextArea.LeftMargins.Insert(0, new MarkerMargin(_tab.Bookmarks, Color.Parse("#1F88D9"), "Bookmark"));
+        Editor.TextArea.LeftMargins.Insert(1, new MarkerMargin(_tab.Breakpoints, Color.Parse("#FF003B"), "Breakpoint"));
+        _tab.SelectRequested += (start, length) =>
+        {
+            Editor.Select(start, length);
+            Editor.TextArea.Caret.BringCaretToView();
+        };
+        _tab.FocusRequested += () => Dispatcher.UIThread.Post(() => Editor.TextArea.Focus());
+        _tab.Find.FocusRequested += () =>
+            Dispatcher.UIThread.Post(() =>
+            {
+                FindBox.Focus();
+                FindBox.SelectAll();
+            });
         _folding = FoldingManager.Install(Editor.TextArea);
 
         ApplyZoom();
@@ -110,6 +127,17 @@ public partial class EditorView : UserControl
         {
             BraceFoldingStrategy.UpdateFoldings(_folding, _tab.Document);
         }
+    }
+
+    private void PublishSelection()
+    {
+        if (_tab is null)
+        {
+            return;
+        }
+
+        _tab.SelectionStart = Editor.SelectionStart;
+        _tab.SelectionLength = Editor.SelectionLength;
     }
 
     private void PublishCaret()

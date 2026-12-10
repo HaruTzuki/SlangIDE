@@ -147,4 +147,11 @@
     <Style Selector="Button.toolTab.active">
         <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
     </Style>
+    <!-- Toggle buttons of the find bar -->
+    <Style Selector="ToggleButton.findOption">
+        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="MinWidth" Value="30" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
 </Styles>

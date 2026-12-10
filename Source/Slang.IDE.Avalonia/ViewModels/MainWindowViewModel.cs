@@ -198,7 +198,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         RaiseCaretChanged();
         SaveAllCommand.NotifyCanExecuteChanged();
-        foreach (var command in new[] { ToggleBookmarkCommand, ToggleBreakpointCommand, NextBookmarkCommand, PreviousBookmarkCommand, QuickFindCommand, AdvancedFindCommand, GoToLineCommand })
+        foreach (var command in new[] { ToggleBookmarkCommand, ToggleBreakpointCommand, NextBookmarkCommand, PreviousBookmarkCommand, QuickFindCommand, AdvancedFindCommand, GoToLineCommand, CutCommand, CopyCommand, PasteCommand, SelectAllCommand, InsertGuidCommand })
         {
             command.NotifyCanExecuteChanged();
         }

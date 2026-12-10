@@ -66,6 +66,17 @@ public partial class EditorView : UserControl
             Editor.Select(start, length);
             Editor.TextArea.Caret.BringCaretToView();
         };
+        _tab.EditRequested += action =>
+        {
+            Editor.TextArea.Focus();
+            switch (action)
+            {
+                case EditAction.Cut: Editor.Cut(); break;
+                case EditAction.Copy: Editor.Copy(); break;
+                case EditAction.Paste: Editor.Paste(); break;
+                case EditAction.SelectAll: Editor.SelectAll(); break;
+            }
+        };
         _tab.FocusRequested += () => Dispatcher.UIThread.Post(() => Editor.TextArea.Focus());
         _tab.Find.FocusRequested += () =>
             Dispatcher.UIThread.Post(() =>

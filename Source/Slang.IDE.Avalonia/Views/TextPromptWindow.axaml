@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Slang.IDE.Avalonia.Views.TextPromptWindow"
-        Icon="avares://slangide/Assets/slang_ide.ico"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="460" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource SlangWindowBackgroundBrush}">

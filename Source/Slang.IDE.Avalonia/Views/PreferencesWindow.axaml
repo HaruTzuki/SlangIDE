@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Slang.IDE.Avalonia.Views.PreferencesWindow"
         Title="Preferences"
-        Icon="avares://slangide/Assets/slang_ide.ico"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="520" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource SlangWindowBackgroundBrush}">

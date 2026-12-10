@@ -5,6 +5,6 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
-        <StyleInclude Source="avares://slangide/Styles/SlangTheme.axaml" />
+        <StyleInclude Source="avares://slangdev/Styles/SlangTheme.axaml" />
     </Application.Styles>
 </Application>

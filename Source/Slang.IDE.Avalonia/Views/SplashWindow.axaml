@@ -4,7 +4,7 @@
         x:Class="Slang.IDE.Avalonia.Views.SplashWindow"
         x:DataType="vm:SplashViewModel"
         Title="Slang IDE"
-        Icon="avares://slangide/Assets/slang_ide.ico"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="620" Height="380"
         WindowStartupLocation="CenterScreen"
         WindowDecorations="None"
@@ -30,7 +30,7 @@
         <Grid RowDefinitions="*,Auto,Auto" Margin="40,36,40,28">
             <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="18">
                 <Border Width="240" CornerRadius="22" ClipToBounds="True" HorizontalAlignment="Center">
-                    <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
+                    <Image Source="avares://slangdev/Assets/logo.png" Stretch="Uniform" />
                 </Border>
                 <TextBlock Text="Slang IDE" FontSize="30" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Foreground="{StaticResource SlangTextBrush}" />

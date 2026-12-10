@@ -95,6 +95,33 @@ public partial class MainWindowViewModel
         StopCommand.NotifyCanExecuteChanged();
     }
 
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void Cut() => SelectedTab?.Edit(EditAction.Cut);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void Copy() => SelectedTab?.Edit(EditAction.Copy);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void Paste() => SelectedTab?.Edit(EditAction.Paste);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void SelectAll() => SelectedTab?.Edit(EditAction.SelectAll);
+
+    /// <summary>Replaces the old GUID generator tool: types a fresh GUID at the caret.</summary>
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void InsertGuid()
+    {
+        if (SelectedTab is not { } tab)
+        {
+            return;
+        }
+
+        var guid = Guid.NewGuid().ToString();
+        tab.Document.Replace(tab.SelectionStart, tab.SelectionLength, guid);
+        tab.RequestFocus();
+        StatusMessage = "Inserted a new GUID";
+    }
+
     [RelayCommand]
     private async Task Preferences()
     {

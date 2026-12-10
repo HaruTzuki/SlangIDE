@@ -169,7 +169,7 @@ namespace IDE.Controls
             {
                 Id = Guid.Parse(name),
                 Name = text,
-                FilePath = path.Replace(Sessions.ProjectPath, "").Replace("\\", ""),
+                FilePath = ToProjectRelativePath(path),
                 FileType = fileType,
                 ParentId = Guid.Parse(parent.Name),
             });
@@ -224,14 +224,31 @@ namespace IDE.Controls
             selectedNode.Text = newFileName;
 
             Sessions.SlangProject.Files.FirstOrDefault(x => x.Id == Guid.Parse(selectedNode.Name)).Name = newFileName;
-            Sessions.SlangProject.Files.FirstOrDefault(x => x.Id == Guid.Parse(selectedNode.Name)).FilePath = newPath.Replace(Sessions.ProjectPath, "");
+            Sessions.SlangProject.Files.FirstOrDefault(x => x.Id == Guid.Parse(selectedNode.Name)).FilePath = ToProjectRelativePath(newPath);
 
-            foreach (var node in Sessions.SlangProject.Files)
+            // Children of a renamed folder keep their relative path under the new folder.
+            var oldRelative = ToProjectRelativePath(selectedNode.FilePath);
+            var newRelative = ToProjectRelativePath(newPath);
+            var self = Guid.Parse(selectedNode.Name);
+
+            foreach (var node in Sessions.SlangProject.Files.Where(x => x.Id != self))
             {
-                node.FilePath = node.FilePath.Replace(selectedNode.FilePath, newPath);
+                if (node.FilePath.StartsWith(oldRelative + "/", StringComparison.OrdinalIgnoreCase))
+                {
+                    node.FilePath = newRelative + node.FilePath.Substring(oldRelative.Length);
+                }
             }
 
             Functions.UpdateProject();
+            BuildTreeView();
+        }
+
+        /// <summary>
+        /// Path relative to the project root, always with '/' separators (same format CreateProject writes).
+        /// </summary>
+        private static string ToProjectRelativePath(string path)
+        {
+            return Path.GetRelativePath(Sessions.ProjectPath, path).Replace('\\', '/');
         }
 
         private void BtnDelete_Click(object sender, EventArgs e)
@@ -282,9 +299,11 @@ namespace IDE.Controls
         private void BtnShowInFolder_Click(object sender, EventArgs e)
         {
             var selectedNode = FileExplorerTree.SelectedNode as TreeNodeExtented;
-            var showPath = Directory.GetParent(Path.Combine(Sessions.ProjectPath, selectedNode.FilePath)).FullName;
+            var fullPath = Path.GetFullPath(Path.Combine(Sessions.ProjectPath, selectedNode.FilePath));
 
-            Process.Start(showPath);
+            // .NET Core: Process.Start(path) no longer uses the shell, so run explorer.exe explicitly.
+            var arguments = File.Exists(fullPath) ? $"/select,\"{fullPath}\"" : $"\"{fullPath}\"";
+            Process.Start(new ProcessStartInfo("explorer.exe", arguments));
         }
         #endregion
 

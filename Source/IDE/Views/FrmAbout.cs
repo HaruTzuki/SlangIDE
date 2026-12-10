@@ -12,12 +12,12 @@ namespace IDE.Views
 
         private void BtnLinkedInDimitris_Click(object sender, EventArgs e)
         {
-            Process.Start("https://www.linkedin.com/in/dimitris-vlachopoulos/");
+            Process.Start(new ProcessStartInfo("https://www.linkedin.com/in/dimitris-vlachopoulos/") { UseShellExecute = true });
         }
 
         private void BtnLinkedInAlexandros_Click(object sender, EventArgs e)
         {
-            Process.Start("https://www.linkedin.com/in/alexandros-mata-186880222/");
+            Process.Start(new ProcessStartInfo("https://www.linkedin.com/in/alexandros-mata-186880222/") { UseShellExecute = true });
         }
 
         private void BtnOK_Click(object sender, EventArgs e)
@@ -27,7 +27,7 @@ namespace IDE.Views
 
         private void LblWebSite_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start("https://www.slang-lang.com");
+            Process.Start(new ProcessStartInfo("https://www.slang-lang.com") { UseShellExecute = true });
         }
     }
 }

@@ -43,9 +43,15 @@ namespace IDE.Views
 
             var recentProjects = Functions.LoadRecent().ToList();
 
-            if (recentProjects.Exists(x => x.Path == _args[0]))
+            // Match by project Id as well as path: the Id is the primary key, so a path that differs only
+            // in separators/case must not be inserted again (UNIQUE constraint failed: Projects.Id).
+            var projectId = Sessions.SlangProject.Id.ToString();
+            var existing = recentProjects.FirstOrDefault(x => string.Equals(x.Id, projectId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(Path.GetFullPath(x.Path), Path.GetFullPath(_args[0]), StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
             {
-                Functions.UpdateRecendProject(recentProjects.First(x => x.Path == _args[0]));
+                Functions.UpdateRecendProject(existing);
             }
             else
             {

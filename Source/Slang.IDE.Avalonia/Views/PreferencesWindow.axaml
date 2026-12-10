@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Slang.IDE.Avalonia.Views.PreferencesWindow"
+        Title="Preferences"
+        Icon="avares://slangide/Assets/slang_ide.ico"
+        Width="520" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SlangWindowBackgroundBrush}">
+    <StackPanel Margin="28,24,28,22" Spacing="14">
+        <TextBlock Text="Text editor" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SlangTextBrush}" />
+        <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Grid.Row="0" Text="Font" VerticalAlignment="Center" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <ComboBox x:Name="FontBox" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" />
+            <TextBlock Grid.Row="1" Text="Size (pt)" VerticalAlignment="Center" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <NumericUpDown x:Name="SizeBox" Grid.Row="1" Grid.Column="1" Minimum="6" Maximum="72" Increment="1"
+                           FormatString="0" HorizontalAlignment="Left" Width="140" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="20">
+                <CheckBox x:Name="BoldBox" Content="Bold" />
+                <CheckBox x:Name="ItalicBox" Content="Italic" />
+            </StackPanel>
+        </Grid>
+        <Border Background="#1E1E1E" CornerRadius="8" Padding="14,10">
+            <TextBlock x:Name="Preview" Text="fn main() { printer(42); }" Foreground="#CCCCCC" />
+        </Border>
+
+        <TextBlock Text="Slang language" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"
+                   Foreground="{StaticResource SlangTextBrush}" />
+        <StackPanel Spacing="6">
+            <TextBlock Text="Slang middleware (smc) path" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <TextBox x:Name="MiddlewareBox" Watermark="Empty: look next to the IDE" CornerRadius="8" Padding="12,10" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Classes="ghost" Content="Reset to defaults" Click="OnReset" HorizontalContentAlignment="Center" />
+            <Button Classes="ghost" Content="Cancel" Click="OnCancel" MinWidth="100" HorizontalContentAlignment="Center" />
+            <Button Classes="primary" Content="Save" Click="OnSave" MinWidth="110" IsDefault="True"
+                    HorizontalContentAlignment="Center" />
+        </StackPanel>
+    </StackPanel>
+</Window>

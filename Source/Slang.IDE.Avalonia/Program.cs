@@ -12,6 +12,7 @@ internal static class Program
         CacheLocation.Configure(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlangIDE", "cache"));
 
+        Services.SettingsStore.Load();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

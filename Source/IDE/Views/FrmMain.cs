@@ -820,7 +820,7 @@ namespace IDE.Views
 
         private Task FillRecentProjects()
         {
-            var recentProjects = Functions.LoadRecent();
+            var recentProjects = ProjectService.LoadRecent();
 
             if (!recentProjects.Any())
                 return Task.CompletedTask;

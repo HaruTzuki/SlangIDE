@@ -165,7 +165,7 @@ namespace IDE.Controls
                 }
             }
 
-            Sessions.SlangProject.Files.Add(new Preferences.SlangProjectFiles
+            Sessions.SlangProject.Files.Add(new SlangProjectFiles
             {
                 Id = Guid.Parse(name),
                 Name = text,
@@ -174,7 +174,7 @@ namespace IDE.Controls
                 ParentId = Guid.Parse(parent.Name),
             });
 
-            Functions.UpdateProject();
+            ProjectService.UpdateProject();
 
             return true;
         }
@@ -239,7 +239,7 @@ namespace IDE.Controls
                 }
             }
 
-            Functions.UpdateProject();
+            ProjectService.UpdateProject();
             BuildTreeView();
         }
 
@@ -276,7 +276,7 @@ namespace IDE.Controls
 
 
             RemoveFromSession(selectedNodeId);
-            Functions.UpdateProject();
+            ProjectService.UpdateProject();
             FileExplorerTree.Nodes.Remove(selectedNode);
         }
 

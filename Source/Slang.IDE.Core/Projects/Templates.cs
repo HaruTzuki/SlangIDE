@@ -1,4 +1,4 @@
-﻿namespace IDE.Preferences
+namespace Slang.IDE.Core.Projects
 {
     public class Templates
     {

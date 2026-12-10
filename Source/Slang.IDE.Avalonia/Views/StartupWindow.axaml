@@ -31,8 +31,7 @@
                             <TextBlock Text="Open project..." />
                         </StackPanel>
                     </Button>
-                    <Button Classes="ghost" IsEnabled="False"
-                            ToolTip.Tip="Coming in the next step (#10)">
+                    <Button Classes="ghost" Command="{Binding NewProjectCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <Path Data="M8,1 V15 M1,8 H15" Stroke="{StaticResource SlangTextBrush}" StrokeThickness="1.8"
                                   StrokeLineCap="Round" Width="16" Height="16" Stretch="Uniform" />

@@ -1,0 +1,81 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+        xmlns:core="using:Slang.IDE.Core.Projects"
+        x:Class="Slang.IDE.Avalonia.Views.NewProjectWindow"
+        x:DataType="vm:NewProjectViewModel"
+        Title="New project"
+        Icon="avares://slangide/Assets/slang_ide.ico"
+        Width="820" Height="520" MinWidth="680" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SlangWindowBackgroundBrush}">
+
+    <Grid RowDefinitions="*,Auto">
+        <Grid ColumnDefinitions="280,*">
+            <!-- Templates -->
+            <Border Background="{StaticResource SlangSidebarBackgroundBrush}"
+                    BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto,*" Margin="24,28,16,16">
+                    <StackPanel Spacing="2" Margin="0,0,8,16">
+                        <TextBlock Text="New project" FontSize="22" FontWeight="SemiBold"
+                                   Foreground="{StaticResource SlangTextBrush}" />
+                        <TextBlock Text="Choose a template" Classes="muted" />
+                    </StackPanel>
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}"
+                             Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:Templates">
+                                <StackPanel Margin="6,8" Spacing="4">
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{StaticResource SlangTextBrush}" />
+                                    <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- Details -->
+            <StackPanel Grid.Column="1" Margin="36,32,36,16" Spacing="22">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Project name" FontWeight="SemiBold" Foreground="{StaticResource SlangTextBrush}" />
+                    <TextBox Text="{Binding ProjectName}" PlaceholderText="MyFirstSlangProject" CornerRadius="8"
+                             Padding="12,10" />
+                </StackPanel>
+
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Location" FontWeight="SemiBold" Foreground="{StaticResource SlangTextBrush}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding Location}" CornerRadius="8" Padding="12,10" />
+                        <Button Grid.Column="1" Classes="ghost" Content="Browse..." Margin="8,0,0,0"
+                                HorizontalAlignment="Right" Command="{Binding BrowseCommand}" />
+                    </Grid>
+                </StackPanel>
+
+                <Border Padding="14,12" CornerRadius="8" Background="{StaticResource SlangCardBackgroundBrush}"
+                        BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="1">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Project file" Classes="muted" FontSize="12" />
+                        <TextBlock Text="{Binding PreviewPath}" TextWrapping="Wrap" FontSize="13"
+                                   Foreground="{StaticResource SlangTextBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding ValidationMessage}" IsVisible="{Binding HasValidationMessage}"
+                           TextWrapping="Wrap" Foreground="{StaticResource SlangDangerBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Padding="24,14" Background="{StaticResource SlangSidebarBackgroundBrush}"
+                BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" MinWidth="100"
+                        HorizontalContentAlignment="Center" />
+                <Button Classes="primary" Content="Create" Command="{Binding CreateCommand}" IsDefault="True"
+                        MinWidth="120" HorizontalContentAlignment="Center" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

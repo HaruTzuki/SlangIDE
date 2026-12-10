@@ -46,6 +46,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Slang.IDE.Core", "Slang.IDE
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Slang.IDE.Avalonia", "Slang.IDE.Avalonia\Slang.IDE.Avalonia.csproj", "{18F3EECA-3FE4-440D-92EF-FBEF2ED0E2E7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Slang.IDE.Core.Tests", "Slang.IDE.Core.Tests\Slang.IDE.Core.Tests.csproj", "{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -212,6 +214,18 @@ Global
 		{18F3EECA-3FE4-440D-92EF-FBEF2ED0E2E7}.Release|x64.Build.0 = Release|Any CPU
 		{18F3EECA-3FE4-440D-92EF-FBEF2ED0E2E7}.Release|x86.ActiveCfg = Release|Any CPU
 		{18F3EECA-3FE4-440D-92EF-FBEF2ED0E2E7}.Release|x86.Build.0 = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|x64.Build.0 = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Debug|x86.Build.0 = Debug|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|Any CPU.Build.0 = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|x64.ActiveCfg = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|x64.Build.0 = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|x86.ActiveCfg = Release|Any CPU
+		{877DF06F-263C-42E7-8FC1-A2C0E88A8E24}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

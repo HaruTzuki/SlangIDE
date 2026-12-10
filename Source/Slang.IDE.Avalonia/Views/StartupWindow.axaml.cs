@@ -14,6 +14,7 @@ public partial class StartupWindow : Window
             if (DataContext is StartupViewModel vm)
             {
                 vm.PickProjectFile = PickProjectFileAsync;
+                vm.ShowNewProjectDialog = () => new NewProjectWindow().ShowDialog<string?>(this);
             }
         };
     }

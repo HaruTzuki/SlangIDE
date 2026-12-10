@@ -10,7 +10,11 @@ public sealed record CodeLocation(string Name, string File, int Line, Guid FileI
 /// <summary>Backs the Bookmarks and Breakpoints tool windows. The editor fills it in a later step.</summary>
 public partial class LocationListViewModel : ViewModelBase
 {
-    public LocationListViewModel(string emptyText) => EmptyText = emptyText;
+    public LocationListViewModel(string emptyText)
+    {
+        EmptyText = emptyText;
+        Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
+    }
 
     public string EmptyText { get; }
 
@@ -35,10 +39,4 @@ public partial class LocationListViewModel : ViewModelBase
     }
 
     private bool CanOpen() => Selected is not null;
-
-    public LocationListViewModel Track()
-    {
-        Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
-        return this;
-    }
 }

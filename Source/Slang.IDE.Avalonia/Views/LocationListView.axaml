@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+             x:Class="Slang.IDE.Avalonia.Views.LocationListView"
+             x:DataType="vm:LocationListViewModel">
+    <Grid>
+        <TextBlock Text="{Binding EmptyText}" Classes="muted" Margin="14,12" IsVisible="{Binding IsEmpty}" />
+        <ListBox x:Name="List" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                 Background="Transparent" IsVisible="{Binding !IsEmpty}" DoubleTapped="OnDoubleTapped">
+            <ListBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding OpenCommand}" />
+            </ListBox.KeyBindings>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CodeLocation">
+                    <Grid ColumnDefinitions="180,*,90">
+                        <TextBlock Text="{Binding Name}" />
+                        <TextBlock Grid.Column="1" Text="{Binding File}" Classes="muted" />
+                        <TextBlock Grid.Column="2" Text="{Binding Line, StringFormat='Line {0}'}" Classes="muted" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

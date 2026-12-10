@@ -48,8 +48,14 @@
                 </MenuItem>
 
                 <MenuItem Header="_View">
-                    <MenuItem Header="File Explorer" IsEnabled="False" />
-                    <MenuItem Header="Output" IsEnabled="False" />
+                    <MenuItem Header="File Explorer" Command="{Binding ToggleExplorerCommand}"
+                              ToggleType="CheckBox" IsChecked="{Binding ExplorerVisible, Mode=OneWay}" />
+                    <MenuItem Header="Output" Command="{Binding ShowOutputCommand}"
+                              ToggleType="CheckBox" IsChecked="{Binding OutputSelected, Mode=OneWay}" />
+                    <MenuItem Header="Bookmarks" Command="{Binding ShowBookmarksCommand}"
+                              ToggleType="CheckBox" IsChecked="{Binding BookmarksSelected, Mode=OneWay}" />
+                    <MenuItem Header="Breakpoints" Command="{Binding ShowBreakpointsCommand}"
+                              ToggleType="CheckBox" IsChecked="{Binding BreakpointsSelected, Mode=OneWay}" />
                 </MenuItem>
 
                 <MenuItem Header="_Debug">
@@ -113,8 +119,9 @@
         </Border>
 
         <!-- Workspace: explorer on the left; editor and tool windows arrive in #13/#14 -->
-        <Grid ColumnDefinitions="260,Auto,*">
-            <Border Background="{StaticResource SlangSidebarBackgroundBrush}" ClipToBounds="True">
+        <Grid x:Name="WorkspaceGrid" ColumnDefinitions="260,Auto,*">
+            <Border x:Name="ExplorerPanel" IsVisible="{Binding ExplorerVisible}"
+                    Background="{StaticResource SlangSidebarBackgroundBrush}" ClipToBounds="True">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="FILE EXPLORER" FontSize="11" FontWeight="SemiBold"
                                Foreground="{StaticResource SlangMutedTextBrush}" Margin="14,10,14,6" />
@@ -161,9 +168,10 @@
                 </DockPanel>
             </Border>
 
-            <GridSplitter Grid.Column="1" Width="1" Background="{StaticResource SlangBorderBrush}" ResizeDirection="Columns" />
+            <GridSplitter x:Name="ExplorerSplitter" IsVisible="{Binding ExplorerVisible}" Grid.Column="1" Width="1" Background="{StaticResource SlangBorderBrush}" ResizeDirection="Columns" />
 
-            <Grid Grid.Column="2">
+            <Grid Grid.Column="2" x:Name="CenterGrid" RowDefinitions="*,Auto,220">
+            <Grid>
                 <TabControl ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
                             IsVisible="{Binding HasTabs}" Padding="0">
                     <TabControl.Styles>
@@ -200,6 +208,51 @@
                     <TextBlock Text="Double click a file in the explorer to edit it." Classes="muted"
                                HorizontalAlignment="Center" Margin="0,14,0,0" />
                 </StackPanel>
+            </Grid>
+
+            <GridSplitter x:Name="ToolsSplitter" Grid.Row="1" Height="1" ResizeDirection="Rows" HorizontalAlignment="Stretch"
+                          IsVisible="{Binding ToolsVisible}" Background="{StaticResource SlangBorderBrush}" />
+
+            <!-- Tool windows: output, bookmarks, breakpoints -->
+            <DockPanel x:Name="ToolsPanel" Grid.Row="2" IsVisible="{Binding ToolsVisible}"
+                       Background="{StaticResource SlangSidebarBackgroundBrush}">
+                <Border DockPanel.Dock="Top" Padding="6,4" BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Classes="toolTab" Content="Output" Classes.active="{Binding OutputSelected}" Command="{Binding ShowOutputCommand}" />
+                            <Button Classes="toolTab" Content="Bookmarks" Classes.active="{Binding BookmarksSelected}" Command="{Binding ShowBookmarksCommand}" />
+                            <Button Classes="toolTab" Content="Breakpoints" Classes.active="{Binding BreakpointsSelected}" Command="{Binding ShowBreakpointsCommand}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                            <Button Classes="tool" Content="Clear" FontSize="12" Padding="8,3" IsVisible="{Binding OutputSelected}"
+                                    Command="{Binding Output.ClearCommand}" ToolTip.Tip="Clear the output" />
+                            <Button Classes="tool" Content="✕" FontSize="12" Padding="8,3"
+                                    Command="{Binding HideToolsCommand}" ToolTip.Tip="Hide this panel" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid>
+                    <ScrollViewer x:Name="OutputScroll" IsVisible="{Binding OutputSelected}" Background="#0C0C0C"
+                                  HorizontalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Output.Lines}" Margin="10,6">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:OutputLine">
+                                    <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}"
+                                                         FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <Grid IsVisible="{Binding BookmarksSelected}">
+                        <local:LocationListView DataContext="{Binding Bookmarks}" />
+                    </Grid>
+                    <Grid IsVisible="{Binding BreakpointsSelected}">
+                        <local:LocationListView DataContext="{Binding Breakpoints}" />
+                    </Grid>
+                </Grid>
+            </DockPanel>
             </Grid>
         </Grid>
     </DockPanel>

@@ -1,0 +1,46 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+        x:Class="Slang.IDE.Avalonia.Views.SplashWindow"
+        x:DataType="vm:SplashViewModel"
+        Title="Slang IDE"
+        Icon="avares://slangide/Assets/slang_ide.ico"
+        Width="620" Height="380"
+        WindowStartupLocation="CenterScreen"
+        WindowDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="True"
+        Opacity="0"
+        Background="Transparent">
+    <Window.Transitions>
+        <Transitions>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.45" />
+        </Transitions>
+    </Window.Transitions>
+
+    <Border CornerRadius="0" BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="1">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#1B1B1D" Offset="0" />
+                <GradientStop Color="#202127" Offset="0.6" />
+                <GradientStop Color="#2A2216" Offset="1" />
+            </LinearGradientBrush>
+        </Border.Background>
+
+        <Grid RowDefinitions="*,Auto,Auto" Margin="40,36,40,28">
+            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="18">
+                <Border Width="240" CornerRadius="22" ClipToBounds="True" HorizontalAlignment="Center">
+                    <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="Slang IDE" FontSize="30" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Foreground="{StaticResource SlangTextBrush}" />
+                <TextBlock Text="{Binding Version, StringFormat='ALPHA {0}'}" Classes="muted"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="0,0,0,12"
+                         Foreground="{StaticResource SlangOrangeBrush}" Background="#2C2C30" />
+            <TextBlock Grid.Row="2" Text="{Binding Status}" Classes="muted" FontSize="12" />
+        </Grid>
+    </Border>
+</Window>

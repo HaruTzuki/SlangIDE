@@ -1,13 +1,17 @@
-using System.Reflection;
-
 namespace Slang.IDE.Avalonia.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase
 {
-    public string Title => $"Slang IDE | ALPHA {Version}";
+    public MainWindowViewModel(string projectName, string projectFile)
+    {
+        ProjectName = projectName;
+        ProjectFile = projectFile;
+    }
 
-    public string Status => "Avalonia skeleton: nothing is ported yet.";
+    public string ProjectName { get; }
+    public string ProjectFile { get; }
 
-    private static string Version =>
-        Assembly.GetEntryAssembly()?.GetName().Version?.ToString() ?? "0.0.0";
+    public string Title => $"{ProjectName} - {AppInfo.Title}";
+
+    public string Status => $"{ProjectFile}   |   Avalonia skeleton: editor and tools are not ported yet.";
 }

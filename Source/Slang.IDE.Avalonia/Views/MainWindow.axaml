@@ -74,7 +74,7 @@
                 </MenuItem>
 
                 <MenuItem Header="_Options">
-                    <MenuItem Header="Preferences" IsEnabled="False" />
+                    <MenuItem Header="Preferences" Command="{Binding PreferencesCommand}" />
                     <MenuItem Header="About" Command="{Binding AboutCommand}" />
                 </MenuItem>
             </Menu>

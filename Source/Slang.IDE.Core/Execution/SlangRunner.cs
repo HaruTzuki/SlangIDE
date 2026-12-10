@@ -20,8 +20,10 @@ public static class ToolLocator
 
     public static string ExecutableName(string name, bool windows) => windows ? name + ".exe" : name;
 
-    public static RunnerAvailability Locate(string baseDirectory)
-        => Locate(baseDirectory, RuntimeInformation.IsOSPlatform(OSPlatform.Windows), Environment.GetEnvironmentVariable(MiddlewareEnvironmentVariable));
+    /// <summary>A path from the user settings wins, then the environment variable, then the IDE folder.</summary>
+    public static RunnerAvailability Locate(string baseDirectory, string? configuredPath = null)
+        => Locate(baseDirectory, RuntimeInformation.IsOSPlatform(OSPlatform.Windows),
+            string.IsNullOrWhiteSpace(configuredPath) ? Environment.GetEnvironmentVariable(MiddlewareEnvironmentVariable) : configuredPath);
 
     public static RunnerAvailability Locate(string baseDirectory, bool windows, string? overridePath)
     {

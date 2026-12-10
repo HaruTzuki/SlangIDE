@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Core;
 using Slang.IDE.Core.Execution;
 using Slang.IDE.Core.Projects;
@@ -32,7 +33,7 @@ public partial class MainWindowViewModel
         SaveAll();
         ShowOutputWindow();
 
-        var availability = ToolLocator.Locate(AppContext.BaseDirectory);
+        var availability = ToolLocator.Locate(AppContext.BaseDirectory, SettingsStore.Current.MiddlewarePath);
         if (!availability.IsAvailable)
         {
             Output.WriteLine(availability.Problem!, OutputViewModel.ErrorBrush);
@@ -92,6 +93,15 @@ public partial class MainWindowViewModel
         OnPropertyChanged(nameof(IsNotRunning));
         RunCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private async Task Preferences()
+    {
+        if (_dialogs is not null && await _dialogs.ShowPreferencesAsync())
+        {
+            StatusMessage = "Preferences saved";
+        }
     }
 
     private void ShowOutputWindow() => ShowTool(0);

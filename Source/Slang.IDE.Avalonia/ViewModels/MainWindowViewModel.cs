@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Core;
+using Slang.IDE.Core.Projects;
 
 namespace Slang.IDE.Avalonia.ViewModels;
 
@@ -44,18 +46,217 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         var explorer = new FileExplorerViewModel(dialogs);
         explorer.StatusChanged += message => StatusMessage = message;
+        explorer.FileOpenRequested += OpenFile;
+        explorer.ItemsDeleted += CloseTabsOf;
+        explorer.ItemRenamed += (id, name) =>
+        {
+            var tab = Tabs.FirstOrDefault(t => t.FileId == id);
+            if (tab is not null)
+            {
+                tab.Title = name;
+            }
+        };
         Explorer = explorer;
     }
 
-    // Filled in by the editor once it is ported
-    [ObservableProperty]
-    private int _line;
+    public ObservableCollection<EditorTabViewModel> Tabs { get; } = new();
 
     [ObservableProperty]
-    private int _column;
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(UndoCommand), nameof(RedoCommand), nameof(CloseTabCommand))]
+    private EditorTabViewModel? _selectedTab;
 
-    [ObservableProperty]
-    private int _position;
+    public bool HasTabs => Tabs.Count > 0;
+    public bool HasNoTabs => Tabs.Count == 0;
+
+    // Caret and zoom of the selected editor, shown in the status bar
+    public int Line => SelectedTab?.Line ?? 0;
+    public int Column => SelectedTab?.Column ?? 0;
+    public int Position => SelectedTab?.Position ?? 0;
+    public string Zoom => SelectedTab is null ? string.Empty : $"Zoom: {SelectedTab.ZoomPercent}%";
+
+    /// <summary>Set by the window: asks whether unsaved changes may be thrown away.</summary>
+    public Func<string, Task<bool>>? ConfirmDiscard { get; set; }
+
+    /// <summary>True once the user agreed to lose unsaved changes (so closing the window does not ask again).</summary>
+    public bool ChangesDiscarded { get; private set; }
+
+    public bool HasUnsavedChanges => Tabs.Any(t => t.IsDirty);
+
+    partial void OnSelectedTabChanging(EditorTabViewModel? value)
+    {
+        if (SelectedTab is { } old)
+        {
+            old.PropertyChanged -= OnSelectedTabPropertyChanged;
+            old.Document.UndoStack.PropertyChanged -= OnUndoStackChanged;
+        }
+    }
+
+    partial void OnSelectedTabChanged(EditorTabViewModel? value)
+    {
+        if (value is not null)
+        {
+            value.PropertyChanged += OnSelectedTabPropertyChanged;
+            value.Document.UndoStack.PropertyChanged += OnUndoStackChanged;
+        }
+
+        RaiseCaretChanged();
+        SaveAllCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnSelectedTabPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        RaiseCaretChanged();
+        if (e.PropertyName == nameof(EditorTabViewModel.IsDirty))
+        {
+            SaveCommand.NotifyCanExecuteChanged();
+            SaveAllCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private void OnUndoStackChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+    }
+
+    private void RaiseCaretChanged()
+    {
+        OnPropertyChanged(nameof(Line));
+        OnPropertyChanged(nameof(Column));
+        OnPropertyChanged(nameof(Position));
+        OnPropertyChanged(nameof(Zoom));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OnTabsChanged()
+    {
+        OnPropertyChanged(nameof(HasTabs));
+        OnPropertyChanged(nameof(HasNoTabs));
+        SaveAllCommand.NotifyCanExecuteChanged();
+    }
+
+    private void OpenFile(ExplorerNodeViewModel node)
+    {
+        var existing = Tabs.FirstOrDefault(t => t.FileId == node.Id);
+        if (existing is not null)
+        {
+            SelectedTab = existing;
+            return;
+        }
+
+        try
+        {
+            var tab = new EditorTabViewModel(node.Id, node.Name);
+            tab.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(EditorTabViewModel.IsDirty))
+                {
+                    SaveAllCommand.NotifyCanExecuteChanged();
+                }
+            };
+            Tabs.Add(tab);
+            SelectedTab = tab;
+            OnTabsChanged();
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not open {node.Name}: {ex.Message}";
+        }
+    }
+
+    private void CloseTabsOf(IReadOnlyList<Guid> deletedIds)
+    {
+        foreach (var tab in Tabs.Where(t => deletedIds.Contains(t.FileId)).ToList())
+        {
+            RemoveTab(tab);
+        }
+    }
+
+    private void RemoveTab(EditorTabViewModel tab)
+    {
+        var index = Tabs.IndexOf(tab);
+        Tabs.Remove(tab);
+        if (SelectedTab == tab || SelectedTab is null)
+        {
+            SelectedTab = Tabs.Count == 0 ? null : Tabs[Math.Min(index, Tabs.Count - 1)];
+        }
+
+        OnTabsChanged();
+    }
+
+    private bool CanUseSelectedTab() => SelectedTab is not null;
+    private bool CanUndo() => SelectedTab?.Document.UndoStack.CanUndo == true;
+    private bool CanRedo() => SelectedTab?.Document.UndoStack.CanRedo == true;
+    private bool CanSaveAll() => Tabs.Any(t => t.IsDirty);
+
+    [RelayCommand(CanExecute = nameof(CanUseSelectedTab))]
+    private void Save() => SaveTab(SelectedTab!);
+
+    [RelayCommand(CanExecute = nameof(CanSaveAll))]
+    private void SaveAll()
+    {
+        foreach (var tab in Tabs.Where(t => t.IsDirty).ToList())
+        {
+            SaveTab(tab);
+        }
+    }
+
+    private void SaveTab(EditorTabViewModel tab)
+    {
+        try
+        {
+            tab.Save();
+            StatusMessage = $"Saved {tab.Title}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not save {tab.Title}: {ex.Message}";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo() => SelectedTab?.Document.UndoStack.Undo();
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo() => SelectedTab?.Document.UndoStack.Redo();
+
+    [RelayCommand]
+    private async Task CloseTab(EditorTabViewModel? tab)
+    {
+        tab ??= SelectedTab;
+        if (tab is null)
+        {
+            return;
+        }
+
+        if (tab.IsDirty && ConfirmDiscard is not null && !await ConfirmDiscard($"\"{tab.Title}\" has unsaved changes."))
+        {
+            return;
+        }
+
+        RemoveTab(tab);
+    }
+
+    /// <summary>Asks before the project is left or replaced; true when it is fine to go on.</summary>
+    private async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!HasUnsavedChanges || ChangesDiscarded)
+        {
+            return true;
+        }
+
+        if (ConfirmDiscard is null || !await ConfirmDiscard("There are unsaved changes."))
+        {
+            return false;
+        }
+
+        ChangesDiscarded = true;
+        return true;
+    }
+
+    /// <summary>Called by the window when it is about to close.</summary>
+    public async Task<bool> CanCloseWindowAsync() => await ConfirmLeaveAsync();
 
     public IReadOnlyList<RecentEntry> GetRecentProjects()
     {
@@ -99,7 +300,13 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void CloseProject() => AppNavigator.CloseProject();
+    private async Task CloseProject()
+    {
+        if (await ConfirmLeaveAsync())
+        {
+            AppNavigator.CloseProject();
+        }
+    }
 
     [RelayCommand]
     private void Exit() => CloseWindow?.Invoke();
@@ -107,8 +314,13 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void About() => ShowAboutDialog?.Invoke();
 
-    private void OpenPath(string path)
+    private async void OpenPath(string path)
     {
+        if (!await ConfirmLeaveAsync())
+        {
+            return;
+        }
+
         if (!File.Exists(path))
         {
             StatusMessage = $"Project file not found: {path}";

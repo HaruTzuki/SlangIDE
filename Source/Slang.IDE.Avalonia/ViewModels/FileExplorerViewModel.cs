@@ -21,6 +21,12 @@ public partial class FileExplorerViewModel : ViewModelBase
     /// <summary>Raised with the file id when a file is double clicked / Enter is pressed. The editor handles it later.</summary>
     public event Action<ExplorerNodeViewModel>? FileOpenRequested;
 
+    /// <summary>Raised after a file or folder was deleted, with the ids of everything that went away.</summary>
+    public event Action<IReadOnlyList<Guid>>? ItemsDeleted;
+
+    /// <summary>Raised after a file or folder was renamed.</summary>
+    public event Action<Guid, string>? ItemRenamed;
+
     /// <summary>Raised with a short text about what just happened (status bar).</summary>
     public event Action<string>? StatusChanged;
 
@@ -65,7 +71,6 @@ public partial class FileExplorerViewModel : ViewModelBase
         if (SelectedNode is { IsFile: true } file)
         {
             FileOpenRequested?.Invoke(file);
-            StatusChanged?.Invoke($"{file.Name} (the editor arrives in the next step)");
         }
     }
 
@@ -131,6 +136,7 @@ public partial class FileExplorerViewModel : ViewModelBase
             ProjectItems.Rename(node.Id, newName);
             node.Name = ProjectItems.Find(node.Id)!.Name;
             node.Parent?.Resort();
+            ItemRenamed?.Invoke(node.Id, node.Name);
             StatusChanged?.Invoke($"Renamed to {node.Name}");
         }
         catch (Exception ex)
@@ -159,7 +165,10 @@ public partial class FileExplorerViewModel : ViewModelBase
         try
         {
             var parent = node.Parent!;
+            var removed = new List<Guid>();
+            Collect(node, removed);
             ProjectItems.Delete(node.Id);
+            ItemsDeleted?.Invoke(removed);
             parent.Children.Remove(node);
             SelectedNode = parent;
             StatusChanged?.Invoke($"Deleted {node.Name}");
@@ -168,6 +177,15 @@ public partial class FileExplorerViewModel : ViewModelBase
         {
             StatusChanged?.Invoke(ex.Message);
             await _dialogs.ConfirmAsync("Could not delete", ex.Message, "OK");
+        }
+    }
+
+    private static void Collect(ExplorerNodeViewModel node, List<Guid> ids)
+    {
+        ids.Add(node.Id);
+        foreach (var child in node.Children)
+        {
+            Collect(child, ids);
         }
     }
 

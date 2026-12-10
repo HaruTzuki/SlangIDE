@@ -11,6 +11,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        Closing += OnClosing;
+
         RecentMenu.SubmenuOpened += (_, _) => FillRecentMenu();
 
         DataContextChanged += (_, _) =>
@@ -21,10 +23,28 @@ public partial class MainWindow : Window
                 vm.PickProjectFile = () => ProjectDialogs.PickProjectFileAsync(this);
                 vm.ShowAboutDialog = () => new AboutWindow().ShowDialog(this);
                 vm.CloseWindow = Close;
+                vm.ConfirmDiscard = message => new ConfirmWindow("Unsaved changes", message + " Discard them?", "Discard").ShowDialog<bool>(this);
                 vm.AttachExplorer(new WindowDialogService(this));
                 FillRecentMenu();
             }
         };
+    }
+
+    private bool _closeConfirmed;
+
+    private async void OnClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_closeConfirmed || DataContext is not MainWindowViewModel vm || !vm.HasUnsavedChanges || vm.ChangesDiscarded)
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        if (await vm.CanCloseWindowAsync())
+        {
+            _closeConfirmed = true;
+            Close();
+        }
     }
 
     private void OnExplorerDoubleTapped(object? sender, TappedEventArgs e)

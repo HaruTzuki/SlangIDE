@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+             xmlns:ae="using:AvaloniaEdit"
+             x:Class="Slang.IDE.Avalonia.Views.EditorView"
+             x:DataType="vm:EditorTabViewModel">
+    <ae:TextEditor x:Name="Editor"
+                   Background="{StaticResource SlangEditorBackgroundBrush}"
+                   Foreground="{StaticResource SlangTextBrush}"
+                   LineNumbersForeground="#616161"
+                   ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                   WordWrap="False" Padding="4,0" />
+</UserControl>

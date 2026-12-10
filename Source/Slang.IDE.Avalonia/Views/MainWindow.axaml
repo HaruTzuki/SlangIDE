@@ -5,18 +5,124 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
         Icon="avares://slangide/Assets/slang_ide.ico"
-        Width="1100" Height="700"
+        Width="1280" Height="800" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource SlangWindowBackgroundBrush}">
-    <Grid RowDefinitions="*,Auto">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
-            <Image Source="avares://slangide/Assets/logo.png" Width="256" />
-            <TextBlock Text="{Binding ProjectName}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"
-                       Foreground="{StaticResource SlangTextBrush}" />
-            <TextBlock Text="Project loaded." Classes="muted" HorizontalAlignment="Center" />
-        </StackPanel>
-        <Border Grid.Row="1" Background="{StaticResource SlangAccentBrush}" Padding="8,4">
-            <TextBlock Text="{Binding Status}" Foreground="White" />
+
+    <DockPanel>
+        <!-- Menu. Items that depend on the editor/tool windows are disabled until their step lands (#12-#17). -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource SlangSidebarBackgroundBrush}">
+            <Menu Margin="4,2">
+                <MenuItem Header="_File">
+                    <MenuItem Header="_New Project..." Command="{Binding NewProjectCommand}" HotKey="Ctrl+Shift+N" />
+                    <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" HotKey="Ctrl+Shift+O" />
+                    <MenuItem x:Name="RecentMenu" Header="Recent Projects" />
+                    <Separator />
+                    <MenuItem Header="_Close Project" Command="{Binding CloseProjectCommand}" />
+                    <MenuItem Header="E_xit" Command="{Binding ExitCommand}" InputGesture="Alt+F4" />
+                </MenuItem>
+
+                <MenuItem Header="_Edit">
+                    <MenuItem Header="Save" IsEnabled="False" InputGesture="Ctrl+S" />
+                    <MenuItem Header="Save All" IsEnabled="False" InputGesture="Ctrl+Shift+S" />
+                    <Separator />
+                    <MenuItem Header="_Find &amp; Replace">
+                        <MenuItem Header="_Quick Find" IsEnabled="False" InputGesture="Ctrl+F" />
+                        <MenuItem Header="_Advanced Find" IsEnabled="False" InputGesture="Ctrl+Shift+F" />
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="Undo" IsEnabled="False" InputGesture="Ctrl+Z" />
+                    <MenuItem Header="Redo" IsEnabled="False" InputGesture="Ctrl+Y" />
+                    <Separator />
+                    <MenuItem Header="Cut" IsEnabled="False" InputGesture="Ctrl+X" />
+                    <MenuItem Header="Copy" IsEnabled="False" InputGesture="Ctrl+C" />
+                    <MenuItem Header="Paste" IsEnabled="False" InputGesture="Ctrl+V" />
+                    <MenuItem Header="Select All" IsEnabled="False" InputGesture="Ctrl+A" />
+                    <Separator />
+                    <MenuItem Header="Bookmarks">
+                        <MenuItem Header="Toggle Bookmark" IsEnabled="False" InputGesture="Ctrl+K" />
+                        <MenuItem Header="Remove all Bookmarks" IsEnabled="False" InputGesture="Ctrl+D" />
+                    </MenuItem>
+                </MenuItem>
+
+                <MenuItem Header="_View">
+                    <MenuItem Header="File Explorer" IsEnabled="False" />
+                    <MenuItem Header="Output" IsEnabled="False" />
+                </MenuItem>
+
+                <MenuItem Header="_Debug">
+                    <MenuItem Header="Run without Debugging" IsEnabled="False" InputGesture="F5" />
+                </MenuItem>
+
+                <MenuItem Header="_Tools">
+                    <MenuItem Header="GUID Generator" IsEnabled="False" />
+                </MenuItem>
+
+                <MenuItem Header="_Options">
+                    <MenuItem Header="Preferences" IsEnabled="False" />
+                    <MenuItem Header="About" Command="{Binding AboutCommand}" />
+                </MenuItem>
+            </Menu>
         </Border>
-    </Grid>
+
+        <!-- Status bar -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource SlangAccentBrush}" Padding="10,4">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="White" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                    <TextBlock Foreground="White" Text="{Binding Line, StringFormat='Line: {0}'}" />
+                    <TextBlock Foreground="White" Text="{Binding Column, StringFormat='Col: {0}'}" />
+                    <TextBlock Foreground="White" Text="{Binding Position, StringFormat='Pos: {0}'}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource SlangSidebarBackgroundBrush}"
+                BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4">
+            <StackPanel Orientation="Horizontal">
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Undo (Ctrl+Z)">
+                    <Image Source="avares://slangide/Assets/Icons/undo.png" Width="22" Height="22" />
+                </Button>
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Redo (Ctrl+Y)">
+                    <Image Source="avares://slangide/Assets/Icons/redo.png" Width="22" Height="22" />
+                </Button>
+                <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Save (Ctrl+S)">
+                    <Image Source="avares://slangide/Assets/Icons/save.png" Width="22" Height="22" />
+                </Button>
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Save All (Ctrl+Shift+S)">
+                    <Image Source="avares://slangide/Assets/Icons/save_all.png" Width="22" Height="22" />
+                </Button>
+                <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Run without Debugging (F5)">
+                    <Image Source="avares://slangide/Assets/Icons/run.png" Width="22" Height="22" />
+                </Button>
+                <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">
+                    <Image Source="avares://slangide/Assets/Icons/bookmark_insert.png" Width="22" Height="22" />
+                </Button>
+                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Delete all Bookmarks from all files">
+                    <Image Source="avares://slangide/Assets/Icons/bookmark_delete_all.png" Width="22" Height="22" />
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Workspace (file explorer, editor and tool windows arrive in #12-#14) -->
+        <Grid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                <Border Width="140" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center">
+                    <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
+                </Border>
+                <TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
+                           Foreground="{StaticResource SlangTextBrush}" Margin="0,10,0,0" />
+                <TextBlock Text="{Binding ProjectFile}" Classes="muted" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding FileCount, StringFormat='{}{0} file(s) in this project'}" Classes="muted"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="The file explorer and the editor are coming in the next steps."
+                           Classes="muted" HorizontalAlignment="Center" Margin="0,14,0,0" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
 </Window>

@@ -20,6 +20,9 @@ public static class AppNavigator
         Switch(new StartupWindow { DataContext = new StartupViewModel() });
     }
 
+    /// <summary>Back to the start page (File > Close project).</summary>
+    public static void CloseProject() => ShowStartup();
+
     /// <summary>Loads the project into the session and opens the main window.</summary>
     public static void OpenProject(string slangProjectPath)
     {

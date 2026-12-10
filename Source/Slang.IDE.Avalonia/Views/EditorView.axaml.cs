@@ -21,9 +21,7 @@ public partial class EditorView : UserControl
 
         var area = Editor.TextArea;
         Editor.SyntaxHighlighting = SlangHighlighting.Definition;
-        Editor.FontFamily = EditorSettings.FontFamily;
-        Editor.FontWeight = EditorSettings.FontWeight;
-        Editor.FontStyle = EditorSettings.FontStyle;
+        ApplyFont();
         Editor.Options.HighlightCurrentLine = true;
         Editor.Options.ConvertTabsToSpaces = true;
         Editor.Options.IndentationSize = 4;
@@ -151,6 +149,27 @@ public partial class EditorView : UserControl
         _tab.Line = caret.Line;
         _tab.Column = caret.Column;
         _tab.Position = caret.Offset;
+    }
+
+    private void ApplyFont()
+    {
+        Editor.FontFamily = EditorSettings.FontFamily;
+        Editor.FontWeight = EditorSettings.FontWeight;
+        Editor.FontStyle = EditorSettings.FontStyle;
+        ApplyZoom();
+    }
+
+    protected override void OnAttachedToVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        EditorSettings.Changed += ApplyFont;
+        ApplyFont();
+    }
+
+    protected override void OnDetachedFromVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        EditorSettings.Changed -= ApplyFont;
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void ApplyZoom()

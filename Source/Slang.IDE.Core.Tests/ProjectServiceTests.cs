@@ -1,18 +1,17 @@
-using Slang.IDE.Cache;
 using Slang.IDE.Core.Projects;
 using Xunit;
 
 namespace Slang.IDE.Core.Tests;
 
+[Collection("Sessions")]
 public class ProjectServiceTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "slang-tests-" + Guid.NewGuid().ToString("N"));
 
     public ProjectServiceTests()
     {
+        TestEnvironment.EnsureCache();
         Directory.CreateDirectory(_root);
-        CacheLocation.Configure(Path.Combine(_root, "cache"));
-        new Dblite().CreateModel();
     }
 
     public void Dispose()
@@ -30,20 +29,21 @@ public class ProjectServiceTests : IDisposable
     [Fact]
     public void CreateProject_WritesTheExpectedLayout_AndCanBeReopened()
     {
+        var name = "Demo" + Guid.NewGuid().ToString("N")[..8];
         var template = TemplateCatalog.GetAll()[0];
         var location = Path.Combine(_root, "projects");
 
-        ProjectService.CreateProject(location, "Demo", template);
+        ProjectService.CreateProject(location, name, template);
 
-        var projectFile = ProjectValidation.ProjectFilePath(location, "Demo");
+        var projectFile = ProjectValidation.ProjectFilePath(location, name);
         Assert.True(File.Exists(projectFile));
-        Assert.True(File.Exists(Path.Combine(location, "Demo", "src", "main.slang")));
-        Assert.Contains("printer", File.ReadAllText(Path.Combine(location, "Demo", "src", "main.slang")));
+        Assert.True(File.Exists(Path.Combine(location, name, "src", "main.slang")));
+        Assert.Contains("printer", File.ReadAllText(Path.Combine(location, name, "src", "main.slang")));
 
         // Same layout as the WinForms IDE: relative paths with '/' separators
         ProjectService.OpenProject(projectFile);
-        Assert.Equal("Demo", Sessions.SlangProject.Name);
-        Assert.Contains(Sessions.SlangProject.Files, f => f.FilePath == "Demo/src/main.slang");
-        Assert.Equal(1, ProjectService.LoadRecent().Count(r => r.Name == "Demo"));
+        Assert.Equal(name, Sessions.SlangProject.Name);
+        Assert.Contains(Sessions.SlangProject.Files, f => f.FilePath == $"{name}/src/main.slang");
+        Assert.Equal(1, ProjectService.LoadRecent().Count(r => r.Name == name));
     }
 }

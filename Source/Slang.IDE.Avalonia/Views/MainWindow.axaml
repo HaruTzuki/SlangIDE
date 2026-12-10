@@ -109,19 +109,65 @@
             </StackPanel>
         </Border>
 
-        <!-- Workspace (file explorer, editor and tool windows arrive in #12-#14) -->
-        <Grid>
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+        <!-- Workspace: explorer on the left; editor and tool windows arrive in #13/#14 -->
+        <Grid ColumnDefinitions="260,Auto,*">
+            <Border Background="{StaticResource SlangSidebarBackgroundBrush}" ClipToBounds="True">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="FILE EXPLORER" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{StaticResource SlangMutedTextBrush}" Margin="14,10,14,6" />
+                    <TreeView x:Name="ExplorerTree" ItemsSource="{Binding Explorer.Roots}"
+                              SelectedItem="{Binding Explorer.SelectedNode, Mode=TwoWay}"
+                              Background="Transparent" Padding="4,0" DoubleTapped="OnExplorerDoubleTapped">
+                        <TreeView.KeyBindings>
+                            <KeyBinding Gesture="Delete" Command="{Binding Explorer.DeleteCommand}" />
+                            <KeyBinding Gesture="F2" Command="{Binding Explorer.RenameCommand}" />
+                            <KeyBinding Gesture="Ctrl+F2" Command="{Binding Explorer.RenameCommand}" />
+                            <KeyBinding Gesture="Ctrl+N" Command="{Binding Explorer.NewFileCommand}" />
+                            <KeyBinding Gesture="Ctrl+D" Command="{Binding Explorer.NewFolderCommand}" />
+                            <KeyBinding Gesture="Enter" Command="{Binding Explorer.OpenSelectedCommand}" />
+                        </TreeView.KeyBindings>
+                        <TreeView.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="New">
+                                    <MenuItem Header="Slang File (.slang)" Command="{Binding Explorer.NewFileCommand}" InputGesture="Ctrl+N" />
+                                    <MenuItem Header="New Folder" Command="{Binding Explorer.NewFolderCommand}" InputGesture="Ctrl+D" />
+                                </MenuItem>
+                                <Separator />
+                                <MenuItem Header="Rename" Command="{Binding Explorer.RenameCommand}" InputGesture="F2" />
+                                <MenuItem Header="Delete" Command="{Binding Explorer.DeleteCommand}" InputGesture="Delete" />
+                                <Separator />
+                                <MenuItem Header="Show in folder" Command="{Binding Explorer.ShowInFolderCommand}" />
+                            </ContextMenu>
+                        </TreeView.ContextMenu>
+                        <TreeView.Styles>
+                            <Style Selector="TreeViewItem" x:DataType="vm:ExplorerNodeViewModel">
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                            </Style>
+                        </TreeView.Styles>
+                        <TreeView.DataTemplates>
+                            <TreeDataTemplate DataType="vm:ExplorerNodeViewModel" ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3">
+                                    <Path Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                                          Data="{Binding IconData}" Fill="{Binding IconBrush}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                               Foreground="{StaticResource SlangTextBrush}" />
+                                </StackPanel>
+                            </TreeDataTemplate>
+                        </TreeView.DataTemplates>
+                    </TreeView>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="1" Background="{StaticResource SlangBorderBrush}" ResizeDirection="Columns" />
+
+            <StackPanel Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                 <Border Width="140" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center">
                     <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
                 </Border>
                 <TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
                            Foreground="{StaticResource SlangTextBrush}" Margin="0,10,0,0" />
                 <TextBlock Text="{Binding ProjectFile}" Classes="muted" HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding FileCount, StringFormat='{}{0} file(s) in this project'}" Classes="muted"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="The file explorer and the editor are coming in the next steps."
-                           Classes="muted" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock Text="The editor is coming in the next step." Classes="muted" HorizontalAlignment="Center" Margin="0,14,0,0" />
             </StackPanel>
         </Grid>
     </DockPanel>

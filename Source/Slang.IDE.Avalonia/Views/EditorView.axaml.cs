@@ -1,0 +1,143 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Threading;
+using AvaloniaEdit.Folding;
+using Slang.IDE.Avalonia.Editor;
+using Slang.IDE.Avalonia.ViewModels;
+
+namespace Slang.IDE.Avalonia.Views;
+
+public partial class EditorView : UserControl
+{
+    private FoldingManager? _folding;
+    private DispatcherTimer? _foldingTimer;
+    private EditorTabViewModel? _tab;
+
+    public EditorView()
+    {
+        InitializeComponent();
+
+        var area = Editor.TextArea;
+        Editor.SyntaxHighlighting = SlangHighlighting.Definition;
+        Editor.FontFamily = EditorSettings.FontFamily;
+        Editor.FontWeight = EditorSettings.FontWeight;
+        Editor.FontStyle = EditorSettings.FontStyle;
+        Editor.Options.HighlightCurrentLine = true;
+        Editor.Options.ConvertTabsToSpaces = true;
+        Editor.Options.IndentationSize = 4;
+        Editor.Options.EnableHyperlinks = false;
+        Editor.Options.EnableEmailHyperlinks = false;
+        area.Caret.CaretBrush = Brushes.WhiteSmoke;
+        area.SelectionBrush = new SolidColorBrush(Color.Parse("#114D9C"));
+        area.SelectionForeground = null;
+        area.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#3A3A3D"));
+        area.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#3A3A3D")), 0);
+
+        area.Caret.PositionChanged += (_, _) => PublishCaret();
+        Editor.AddHandler(PointerWheelChangedEvent, OnWheel, handledEventsToo: false, routes: global::Avalonia.Interactivity.RoutingStrategies.Tunnel);
+        Editor.KeyDown += OnKeyDown;
+
+        DataContextChanged += (_, _) => Attach();
+        AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => Editor.TextArea.Focus(), DispatcherPriority.Input);
+    }
+
+    private void Attach()
+    {
+        _tab = DataContext as EditorTabViewModel;
+        if (_tab is null)
+        {
+            return;
+        }
+
+        // the folding manager is tied to the document, so it is installed after the document is set
+        if (_folding is not null)
+        {
+            FoldingManager.Uninstall(_folding);
+        }
+
+        Editor.Document = _tab.Document;
+        _folding = FoldingManager.Install(Editor.TextArea);
+
+        ApplyZoom();
+        PublishCaret();
+        UpdateFoldings();
+
+        _tab.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(EditorTabViewModel.ZoomPercent))
+            {
+                ApplyZoom();
+            }
+        };
+
+        _foldingTimer?.Stop();
+        _foldingTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        _foldingTimer.Tick += (_, _) => UpdateFoldings();
+        _tab.Document.TextChanged += (_, _) =>
+        {
+            _foldingTimer.Stop();
+            _foldingTimer.Start();
+        };
+    }
+
+    private void UpdateFoldings()
+    {
+        _foldingTimer?.Stop();
+        if (_folding is not null && _tab is not null)
+        {
+            BraceFoldingStrategy.UpdateFoldings(_folding, _tab.Document);
+        }
+    }
+
+    private void PublishCaret()
+    {
+        if (_tab is null)
+        {
+            return;
+        }
+
+        var caret = Editor.TextArea.Caret;
+        _tab.Line = caret.Line;
+        _tab.Column = caret.Column;
+        _tab.Position = caret.Offset;
+    }
+
+    private void ApplyZoom()
+    {
+        if (_tab is not null)
+        {
+            Editor.FontSize = EditorSettings.BaseFontSize * _tab.ZoomPercent / 100.0;
+        }
+    }
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (_tab is null || (e.KeyModifiers & KeyModifiers.Control) == 0)
+        {
+            return;
+        }
+
+        _tab.StepZoom(e.Delta.Y > 0 ? 1 : -1);
+        e.Handled = true;
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_tab is null || (e.KeyModifiers & KeyModifiers.Control) == 0)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.OemPlus or Key.Add: _tab.StepZoom(1); e.Handled = true; break;
+            case Key.OemMinus or Key.Subtract: _tab.StepZoom(-1); e.Handled = true; break;
+            case Key.D0 or Key.NumPad0: _tab.ZoomPercent = 100; e.Handled = true; break;
+        }
+    }
+
+    public void Undo() => Editor.Undo();
+    public void Redo() => Editor.Redo();
+}

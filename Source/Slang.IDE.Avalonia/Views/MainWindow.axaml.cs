@@ -13,6 +13,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         Closing += OnClosing;
+        Closed += (_, _) => (DataContext as MainWindowViewModel)?.StopRunning();
 
         RecentMenu.SubmenuOpened += (_, _) => FillRecentMenu();
 

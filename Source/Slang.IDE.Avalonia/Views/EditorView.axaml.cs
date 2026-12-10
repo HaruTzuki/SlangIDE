@@ -64,6 +64,12 @@ public partial class EditorView : UserControl
         PublishCaret();
         UpdateFoldings();
 
+        _tab.GoToLineRequested += MoveTo;
+        if (_tab.PendingLine is { } pending)
+        {
+            Dispatcher.UIThread.Post(() => MoveTo(pending), DispatcherPriority.Loaded);
+        }
+
         _tab.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(EditorTabViewModel.ZoomPercent))
@@ -80,6 +86,21 @@ public partial class EditorView : UserControl
             _foldingTimer.Stop();
             _foldingTimer.Start();
         };
+    }
+
+    private void MoveTo(int line)
+    {
+        if (_tab is null)
+        {
+            return;
+        }
+
+        line = Math.Clamp(line, 1, _tab.Document.LineCount);
+        Editor.TextArea.Caret.Line = line;
+        Editor.TextArea.Caret.Column = 1;
+        Editor.ScrollTo(line, 1);
+        Editor.TextArea.Focus();
+        _tab.PendingLine = null;
     }
 
     private void UpdateFoldings()

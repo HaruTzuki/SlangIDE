@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Slang.IDE.Core.Layout;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Avalonia.ViewModels;
 
@@ -26,14 +27,91 @@ public partial class MainWindow : Window
                 vm.ConfirmDiscard = message => new ConfirmWindow("Unsaved changes", message + " Discard them?", "Discard").ShowDialog<bool>(this);
                 vm.AttachExplorer(new WindowDialogService(this));
                 FillRecentMenu();
+                ApplyLayout(vm);
             }
         };
     }
 
     private bool _closeConfirmed;
 
+    private void ApplyLayout(MainWindowViewModel vm)
+    {
+        var columns = WorkspaceGrid.ColumnDefinitions;
+        var rows = CenterGrid.RowDefinitions;
+        columns[0].Width = new GridLength(vm.Layout.ExplorerWidth);
+        rows[2].Height = new GridLength(vm.Layout.ToolsHeight);
+        UpdateSizes(vm);
+
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(MainWindowViewModel.ExplorerVisible) or nameof(MainWindowViewModel.ToolsVisible))
+            {
+                UpdateSizes(vm);
+            }
+        };
+    }
+
+    // Hidden panels give their space back; the last size is remembered for when they come back.
+    private void UpdateSizes(MainWindowViewModel vm)
+    {
+        var column = WorkspaceGrid.ColumnDefinitions[0];
+        var row = CenterGrid.RowDefinitions[2];
+
+        if (!vm.ExplorerVisible)
+        {
+            RememberExplorerWidth();
+            column.MinWidth = 0;
+            column.Width = new GridLength(0);
+        }
+        else
+        {
+            column.MinWidth = WorkspaceLayout.MinSize;
+            column.Width = new GridLength(vm.Layout.ExplorerWidth);
+        }
+
+        if (!vm.ToolsVisible)
+        {
+            RememberToolsHeight();
+            row.MinHeight = 0;
+            row.Height = new GridLength(0);
+        }
+        else
+        {
+            row.MinHeight = WorkspaceLayout.MinSize;
+            row.Height = new GridLength(vm.Layout.ToolsHeight);
+        }
+    }
+
+    private void RememberExplorerWidth()
+    {
+        if (DataContext is MainWindowViewModel vm && ExplorerPanel.Bounds.Width >= WorkspaceLayout.MinSize)
+        {
+            vm.Layout.ExplorerWidth = ExplorerPanel.Bounds.Width;
+        }
+    }
+
+    private void RememberToolsHeight()
+    {
+        if (DataContext is MainWindowViewModel vm && ToolsPanel.Bounds.Height >= WorkspaceLayout.MinSize)
+        {
+            vm.Layout.ToolsHeight = ToolsPanel.Bounds.Height;
+        }
+    }
+
+    private void SaveLayout()
+    {
+        if (DataContext is MainWindowViewModel vm)
+        {
+            RememberExplorerWidth();
+            RememberToolsHeight();
+            vm.SaveLayout(0, 0);
+        }
+    }
+
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
+        SaveLayout();
+
         if (_closeConfirmed || DataContext is not MainWindowViewModel vm || !vm.HasUnsavedChanges || vm.ChangesDiscarded)
         {
             return;

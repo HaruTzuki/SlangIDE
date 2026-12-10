@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Core;
+using Slang.IDE.Core.Layout;
 using Slang.IDE.Core.Projects;
 
 namespace Slang.IDE.Avalonia.ViewModels;
@@ -15,6 +16,90 @@ public partial class MainWindowViewModel : ViewModelBase
         ProjectFile = projectFile;
         FileCount = Sessions.SlangProject?.Files.Count(f => f.FileType == Slang.IDE.Shared.Enumerations.TreeFileType.File) ?? 0;
         _statusMessage = "Ready";
+
+        Layout = WorkspaceLayout.Load(AppInfo.LayoutPath);
+        _explorerVisible = Layout.ExplorerVisible;
+        _toolsVisible = Layout.ToolsVisible;
+        _selectedTool = Layout.SelectedTool;
+
+        Output.WriteLine("=== Slang IDE Output ===", OutputViewModel.ErrorBrush);
+        Bookmarks.NavigateRequested += OpenLocation;
+        Breakpoints.NavigateRequested += OpenLocation;
+    }
+
+    // ---- Panels and layout -------------------------------------------------------------------
+
+    public WorkspaceLayout Layout { get; }
+
+    public OutputViewModel Output { get; } = new();
+    public LocationListViewModel Bookmarks { get; } = new("No bookmarks yet. Toggle one in the editor with Ctrl+K.");
+    public LocationListViewModel Breakpoints { get; } = new("No breakpoints.");
+
+    [ObservableProperty]
+    private bool _explorerVisible;
+
+    [ObservableProperty]
+    private bool _toolsVisible;
+
+    /// <summary>0 output, 1 bookmarks, 2 breakpoints.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OutputSelected), nameof(BookmarksSelected), nameof(BreakpointsSelected))]
+    private int _selectedTool;
+
+    public bool OutputSelected => ToolsVisible && SelectedTool == 0;
+    public bool BookmarksSelected => ToolsVisible && SelectedTool == 1;
+    public bool BreakpointsSelected => ToolsVisible && SelectedTool == 2;
+
+    partial void OnToolsVisibleChanged(bool value)
+    {
+        OnPropertyChanged(nameof(OutputSelected));
+        OnPropertyChanged(nameof(BookmarksSelected));
+        OnPropertyChanged(nameof(BreakpointsSelected));
+    }
+
+    [RelayCommand]
+    private void ToggleExplorer() => ExplorerVisible = !ExplorerVisible;
+
+    [RelayCommand]
+    private void ShowOutput() => ShowTool(0);
+
+    [RelayCommand]
+    private void ShowBookmarks() => ShowTool(1);
+
+    [RelayCommand]
+    private void ShowBreakpoints() => ShowTool(2);
+
+    [RelayCommand]
+    private void HideTools() => ToolsVisible = false;
+
+    private void ShowTool(int index)
+    {
+        SelectedTool = index;
+        ToolsVisible = true;
+    }
+
+    /// <summary>Stores the panel state; sizes are given by the window, which owns the splitters.</summary>
+    public void SaveLayout(double explorerWidth, double toolsHeight)
+    {
+        Layout.ExplorerVisible = ExplorerVisible;
+        Layout.ToolsVisible = ToolsVisible;
+        Layout.SelectedTool = SelectedTool;
+        if (explorerWidth > 0) Layout.ExplorerWidth = explorerWidth;
+        if (toolsHeight > 0) Layout.ToolsHeight = toolsHeight;
+        Layout.Save(AppInfo.LayoutPath);
+    }
+
+    private void OpenLocation(CodeLocation location)
+    {
+        var item = ProjectItems.Find(location.FileId);
+        if (item is null)
+        {
+            StatusMessage = $"{location.File} is no longer part of the project";
+            return;
+        }
+
+        var tab = OpenFileById(item.Id, item.Name);
+        tab?.GoToLine(location.Line);
     }
 
     /// <summary>Set by the window: New project dialog -> created .slangproject path.</summary>
@@ -136,18 +221,20 @@ public partial class MainWindowViewModel : ViewModelBase
         SaveAllCommand.NotifyCanExecuteChanged();
     }
 
-    private void OpenFile(ExplorerNodeViewModel node)
+    private void OpenFile(ExplorerNodeViewModel node) => OpenFileById(node.Id, node.Name);
+
+    private EditorTabViewModel? OpenFileById(Guid id, string name)
     {
-        var existing = Tabs.FirstOrDefault(t => t.FileId == node.Id);
+        var existing = Tabs.FirstOrDefault(t => t.FileId == id);
         if (existing is not null)
         {
             SelectedTab = existing;
-            return;
+            return existing;
         }
 
         try
         {
-            var tab = new EditorTabViewModel(node.Id, node.Name);
+            var tab = new EditorTabViewModel(id, name);
             tab.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(EditorTabViewModel.IsDirty))
@@ -158,10 +245,12 @@ public partial class MainWindowViewModel : ViewModelBase
             Tabs.Add(tab);
             SelectedTab = tab;
             OnTabsChanged();
+            return tab;
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Could not open {node.Name}: {ex.Message}";
+            StatusMessage = $"Could not open {name}: {ex.Message}";
+            return null;
         }
     }
 

@@ -42,6 +42,18 @@ public partial class EditorTabViewModel : ViewModelBase
     [ObservableProperty]
     private int _zoomPercent = 100;
 
+    /// <summary>Line to move the caret to once the editor view exists (set when a tab is opened from a bookmark).</summary>
+    public int? PendingLine { get; set; }
+
+    /// <summary>Raised to move the caret of an already visible editor.</summary>
+    public event Action<int>? GoToLineRequested;
+
+    public void GoToLine(int line)
+    {
+        PendingLine = line;
+        GoToLineRequested?.Invoke(line);
+    }
+
     public void StepZoom(int direction)
     {
         var steps = Editor.EditorSettings.ZoomSteps;

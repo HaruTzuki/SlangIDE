@@ -1,4 +1,0 @@
-{
-  "usings": "",
-  "code": "printer(\"Welcome to Slang!\")\nprinter(\"Start coding :)\");"
-}

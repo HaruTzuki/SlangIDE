@@ -32,6 +32,9 @@ public partial class EditorTabViewModel : ViewModelBase
     public event Action<int, int>? SelectRequested;
     public event Action? FocusRequested;
 
+    public event Action<EditAction>? EditRequested;
+    public void Edit(EditAction action) => EditRequested?.Invoke(action);
+
     public void Select(int start, int length) => SelectRequested?.Invoke(start, length);
     public void RequestFocus() => FocusRequested?.Invoke();
 

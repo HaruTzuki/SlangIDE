@@ -42,7 +42,7 @@
             // 
             this.textEditor.AutomaticFold = ((ScintillaNET.AutomaticFold)(((ScintillaNET.AutomaticFold.Show | ScintillaNET.AutomaticFold.Click) 
             | ScintillaNET.AutomaticFold.Change)));
-            this.textEditor.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.textEditor.BorderStyle = ScintillaNET.BorderStyle.None;
             this.textEditor.CaretForeColor = System.Drawing.Color.WhiteSmoke;
             this.textEditor.Dock = System.Windows.Forms.DockStyle.Fill;
             this.textEditor.Location = new System.Drawing.Point(0, 0);

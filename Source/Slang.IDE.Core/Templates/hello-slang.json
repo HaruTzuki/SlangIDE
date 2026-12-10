@@ -1,0 +1,6 @@
+{
+  "name": "Hello Slang",
+  "description": "A single main.slang that prints a greeting. The quickest way to start.",
+  "usings": "",
+  "code": "printer(\"Welcome to Slang!\")\nprinter(\"Start coding :)\");"
+}

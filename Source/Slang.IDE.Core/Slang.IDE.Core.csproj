@@ -13,6 +13,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="Templates\*.json" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\Slang.IDE.Cache\Slang.IDE.Cache.csproj" />
 		<ProjectReference Include="..\Slang.IDE.Domain\Slang.IDE.Domain.csproj" />
 		<ProjectReference Include="..\Slang.IDE.Shared\Slang.IDE.Shared.csproj" />

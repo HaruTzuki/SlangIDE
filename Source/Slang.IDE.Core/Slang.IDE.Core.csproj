@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<RootNamespace>Slang.IDE.Core</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Slang.IDE.Cache\Slang.IDE.Cache.csproj" />
+		<ProjectReference Include="..\Slang.IDE.Domain\Slang.IDE.Domain.csproj" />
+		<ProjectReference Include="..\Slang.IDE.Shared\Slang.IDE.Shared.csproj" />
+	</ItemGroup>
+
+</Project>

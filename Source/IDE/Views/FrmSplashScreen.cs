@@ -39,9 +39,9 @@ namespace IDE.Views
 
         private Task OpenFromFile()
         {
-            Functions.LoadProject(_args[0]);
+            ProjectService.LoadProject(_args[0]);
 
-            var recentProjects = Functions.LoadRecent().ToList();
+            var recentProjects = ProjectService.LoadRecent().ToList();
 
             // Match by project Id as well as path: the Id is the primary key, so a path that differs only
             // in separators/case must not be inserted again (UNIQUE constraint failed: Projects.Id).
@@ -51,7 +51,7 @@ namespace IDE.Views
 
             if (existing != null)
             {
-                Functions.UpdateRecendProject(existing);
+                ProjectService.UpdateRecentProject(existing);
             }
             else
             {
@@ -63,7 +63,7 @@ namespace IDE.Views
                     IsPinned = false
                 };
 
-                Functions.SaveRecent(recentProject);
+                ProjectService.SaveRecent(recentProject);
             }
 
             var form = new FrmMain();

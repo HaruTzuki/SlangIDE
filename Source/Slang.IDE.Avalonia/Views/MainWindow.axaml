@@ -6,7 +6,7 @@
         x:Name="Root"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Icon="avares://slangide/Assets/slang_ide.ico"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="1280" Height="800" MinWidth="720" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource SlangWindowBackgroundBrush}">
@@ -37,10 +37,10 @@
                     <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
                     <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
                     <Separator />
-                    <MenuItem Header="Cut" IsEnabled="False" InputGesture="Ctrl+X" />
-                    <MenuItem Header="Copy" IsEnabled="False" InputGesture="Ctrl+C" />
-                    <MenuItem Header="Paste" IsEnabled="False" InputGesture="Ctrl+V" />
-                    <MenuItem Header="Select All" IsEnabled="False" InputGesture="Ctrl+A" />
+                    <MenuItem Header="Cut" Command="{Binding CutCommand}" InputGesture="Ctrl+X" />
+                    <MenuItem Header="Copy" Command="{Binding CopyCommand}" InputGesture="Ctrl+C" />
+                    <MenuItem Header="Paste" Command="{Binding PasteCommand}" InputGesture="Ctrl+V" />
+                    <MenuItem Header="Select All" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A" />
                     <Separator />
                     <MenuItem Header="Bookmarks">
                         <MenuItem Header="Toggle Bookmark" Command="{Binding ToggleBookmarkCommand}" HotKey="Ctrl+K" />
@@ -70,7 +70,7 @@
                 </MenuItem>
 
                 <MenuItem Header="_Tools">
-                    <MenuItem Header="GUID Generator" IsEnabled="False" />
+                    <MenuItem Header="Insert new GUID" Command="{Binding InsertGuidCommand}" />
                 </MenuItem>
 
                 <MenuItem Header="_Options">
@@ -99,31 +99,31 @@
                 BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4">
             <StackPanel Orientation="Horizontal">
                 <Button Classes="tool" Command="{Binding UndoCommand}" ToolTip.Tip="Undo (Ctrl+Z)">
-                    <Image Source="avares://slangide/Assets/Icons/undo.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/undo.png" Width="22" Height="22" />
                 </Button>
                 <Button Classes="tool" Command="{Binding RedoCommand}" ToolTip.Tip="Redo (Ctrl+Y)">
-                    <Image Source="avares://slangide/Assets/Icons/redo.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/redo.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
                 <Button Classes="tool" Command="{Binding SaveCommand}" ToolTip.Tip="Save (Ctrl+S)">
-                    <Image Source="avares://slangide/Assets/Icons/save.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/save.png" Width="22" Height="22" />
                 </Button>
                 <Button Classes="tool" Command="{Binding SaveAllCommand}" ToolTip.Tip="Save All (Ctrl+Shift+S)">
-                    <Image Source="avares://slangide/Assets/Icons/save_all.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/save_all.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
                 <Button Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="Run without Debugging (F5)">
-                    <Image Source="avares://slangide/Assets/Icons/run.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/run.png" Width="22" Height="22" />
                 </Button>
                 <Button Classes="tool" Command="{Binding StopCommand}" ToolTip.Tip="Stop (Shift+F5)">
                     <TextBlock Text="■" FontSize="18" Foreground="#E5645F" VerticalAlignment="Center" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
                 <Button Classes="tool" Command="{Binding ToggleBookmarkCommand}" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">
-                    <Image Source="avares://slangide/Assets/Icons/bookmark_insert.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/bookmark_insert.png" Width="22" Height="22" />
                 </Button>
                 <Button Classes="tool" Command="{Binding RemoveAllBookmarksCommand}" ToolTip.Tip="Delete all Bookmarks from all files">
-                    <Image Source="avares://slangide/Assets/Icons/bookmark_delete_all.png" Width="22" Height="22" />
+                    <Image Source="avares://slangdev/Assets/Icons/bookmark_delete_all.png" Width="22" Height="22" />
                 </Button>
             </StackPanel>
         </Border>
@@ -210,7 +210,7 @@
 
                 <StackPanel IsVisible="{Binding HasNoTabs}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
                     <Border Width="140" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center">
-                        <Image Source="avares://slangide/Assets/logo.png" Stretch="Uniform" />
+                        <Image Source="avares://slangdev/Assets/logo.png" Stretch="Uniform" />
                     </Border>
                     <TextBlock Text="{Binding ProjectName}" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
                                Foreground="{StaticResource SlangTextBrush}" Margin="0,10,0,0" />

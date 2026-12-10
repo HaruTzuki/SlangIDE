@@ -18,15 +18,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      # The Avalonia app and its Core library build everywhere.
-      # The WinForms IDE only builds on Windows, so the full solution is built there.
-      - name: Build (Avalonia)
-        run: dotnet build Source/Slang.IDE.Avalonia -c Release
+      - name: Build
+        run: dotnet build Source/IDE.sln -c Release
       - name: Test
         run: dotnet test Source/Slang.IDE.Core.Tests -c Release
-      - name: Build (full solution, WinForms included)
-        if: runner.os == 'Windows'
-        run: dotnet build Source/IDE.sln -c Release
 
   package:
     name: Package ${{ matrix.rid }}
@@ -49,8 +44,8 @@ jobs:
         run: bash Source/publish.sh ${{ matrix.rid }}
       - uses: actions/upload-artifact@v4
         with:
-          name: slangide-${{ matrix.rid }}
+          name: slangdev-${{ matrix.rid }}
           path: |
-            Source/artifacts/slangide-${{ matrix.rid }}.zip
-            Source/artifacts/slangide-${{ matrix.rid }}.tar.gz
+            Source/artifacts/slangdev-${{ matrix.rid }}.zip
+            Source/artifacts/slangdev-${{ matrix.rid }}.tar.gz
           if-no-files-found: error

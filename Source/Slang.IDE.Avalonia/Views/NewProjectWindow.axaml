@@ -5,7 +5,7 @@
         x:Class="Slang.IDE.Avalonia.Views.NewProjectWindow"
         x:DataType="vm:NewProjectViewModel"
         Title="New project"
-        Icon="avares://slangide/Assets/slang_ide.ico"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="820" Height="520" MinWidth="680" MinHeight="460"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource SlangWindowBackgroundBrush}">

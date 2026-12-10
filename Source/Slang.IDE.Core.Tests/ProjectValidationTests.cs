@@ -3,6 +3,7 @@ using Xunit;
 
 namespace Slang.IDE.Core.Tests;
 
+[Collection("Sessions")]
 public class ProjectValidationTests
 {
     [Theory]

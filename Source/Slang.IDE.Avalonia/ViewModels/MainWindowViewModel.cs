@@ -36,6 +36,17 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private string _statusMessage;
 
+    /// <summary>Created by the window (it needs the window for its dialogs).</summary>
+    [ObservableProperty]
+    private FileExplorerViewModel? _explorer;
+
+    public void AttachExplorer(IDialogService dialogs)
+    {
+        var explorer = new FileExplorerViewModel(dialogs);
+        explorer.StatusChanged += message => StatusMessage = message;
+        Explorer = explorer;
+    }
+
     // Filled in by the editor once it is ported
     [ObservableProperty]
     private int _line;

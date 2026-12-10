@@ -13,28 +13,36 @@ namespace Slang.IDE.Core.Projects
             "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
         };
 
-        public static string ValidateName(string name)
+        public static string ValidateName(string name) => ValidateFileName(name, "project");
+
+        /// <summary>Rules for any file or folder name inside a project; <paramref name="what"/> is only used in the messages.</summary>
+        public static string ValidateFileName(string name, string what)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                return "Enter a project name.";
+                return $"Enter a {what} name.";
             }
 
             if (name.Length > 100)
             {
-                return "The project name is too long (100 characters max).";
+                return $"The {what} name is too long (100 characters max).";
+            }
+
+            if (name == "." || name == "..")
+            {
+                return $"'{name}' is not a valid {what} name.";
             }
 
             // Windows invalid characters are checked on every OS on purpose.
             var invalid = name.IndexOfAny(Path.GetInvalidFileNameChars().Concat(new[] { '<', '>', ':', '"', '|', '?', '*', '/', '\\' }).ToArray());
             if (invalid >= 0)
             {
-                return $"The project name cannot contain '{name[invalid]}'.";
+                return $"The {what} name cannot contain '{name[invalid]}'.";
             }
 
             if (name.EndsWith('.') || name.EndsWith(' ') || name.StartsWith(' '))
             {
-                return "The project name cannot start with a space or end with a space or a dot.";
+                return $"The {what} name cannot start with a space or end with a space or a dot.";
             }
 
             if (ReservedNames.Contains(name.Split('.')[0], StringComparer.OrdinalIgnoreCase))

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Avalonia.ViewModels;
 
@@ -20,9 +21,18 @@ public partial class MainWindow : Window
                 vm.PickProjectFile = () => ProjectDialogs.PickProjectFileAsync(this);
                 vm.ShowAboutDialog = () => new AboutWindow().ShowDialog(this);
                 vm.CloseWindow = Close;
+                vm.AttachExplorer(new WindowDialogService(this));
                 FillRecentMenu();
             }
         };
+    }
+
+    private void OnExplorerDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel { Explorer: { } explorer })
+        {
+            explorer.OpenSelectedCommand.Execute(null);
+        }
     }
 
     private void FillRecentMenu()

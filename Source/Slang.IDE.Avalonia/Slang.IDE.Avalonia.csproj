@@ -24,6 +24,8 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Slang.IDE.Core\Slang.IDE.Core.csproj" />
+		<ProjectReference Include="..\Slang.IDE.Cache\Slang.IDE.Cache.csproj" />
+		<ProjectReference Include="..\Slang.IDE.Domain\Slang.IDE.Domain.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

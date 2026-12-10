@@ -46,7 +46,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Publish
         shell: bash
-        run: ./Source/publish.sh ${{ matrix.rid }}
+        run: bash Source/publish.sh ${{ matrix.rid }}
       - uses: actions/upload-artifact@v4
         with:
           name: slangide-${{ matrix.rid }}

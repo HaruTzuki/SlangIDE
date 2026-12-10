@@ -130,4 +130,21 @@
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
     </Style>
+    <!-- Tabs of the bottom tool panel -->
+    <Style Selector="Button.toolTab">
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.toolTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SlangCardBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.toolTab.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource SlangCardHoverBrush}" />
+    </Style>
+    <Style Selector="Button.toolTab.active">
+        <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
+    </Style>
 </Styles>

@@ -14,5 +14,9 @@ public static class AppInfo
     /// <summary>User preferences (roaming app-data folder).</summary>
     public static string SettingsPath => Slang.IDE.Core.Settings.UserSettings.DefaultPath;
 
+    /// <summary>Where unhandled errors are written.</summary>
+    public static string CrashFolder { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlangIDE", "crash");
+
     public static string Title => $"Slang IDE | ALPHA {Version}";
 }

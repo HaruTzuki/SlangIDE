@@ -1,6 +1,6 @@
-﻿using Slang.IDE.Shared.Enumerations;
+using Slang.IDE.Shared.Enumerations;
 
-namespace IDE.Preferences
+namespace Slang.IDE.Core.Projects
 {
     public class SlangProject
     {

@@ -16,7 +16,7 @@ namespace IDE.Views
 
         private void LoadRecent()
         {
-            var projects = Functions.LoadRecent();
+            var projects = ProjectService.LoadRecent();
 
             foreach (var project in projects.OrderBy(x => x.Updated))
             {
@@ -42,8 +42,8 @@ namespace IDE.Views
         private void RecentProjectClick(object? sender, EventArgs e)
         {
             var project = (sender as Button)?.Tag as Project;
-            Functions.LoadProject(project!.Path);
-            Functions.UpdateRecendProject(project);
+            ProjectService.LoadProject(project!.Path);
+            ProjectService.UpdateRecentProject(project);
 
             var form = new FrmMain();
             this.Hide();
@@ -66,7 +66,7 @@ namespace IDE.Views
             };
             if (ofd.ShowDialog() == DialogResult.OK)
             {
-                Functions.LoadProject(ofd.FileName);
+                ProjectService.LoadProject(ofd.FileName);
                 var form = new FrmMain();
                 this.Hide();
                 form.ShowDialog();

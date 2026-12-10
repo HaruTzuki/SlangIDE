@@ -1,7 +1,7 @@
-﻿using IDE.Preferences;
+using Slang.IDE.Core.Projects;
 using Slang.IDE.Shared.IDE;
 
-namespace IDE.Helper
+namespace Slang.IDE.Core
 {
     public static class Sessions
     {

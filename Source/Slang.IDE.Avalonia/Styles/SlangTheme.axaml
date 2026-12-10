@@ -99,6 +99,34 @@
         <Setter Property="BorderBrush" Value="{StaticResource SlangAccentBrush}" />
     </Style>
 
+    <!-- Hyperlink-looking button -->
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource SlangAccentHoverBrush}" />
+        <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Toolbar button -->
+    <Style Selector="Button.tool">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="7,5" />
+        <Setter Property="Margin" Value="1,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#3A3A40" />
+    </Style>
+    <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.tool:disabled Image">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+
     <Style Selector="TextBlock.muted">
         <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
     </Style>

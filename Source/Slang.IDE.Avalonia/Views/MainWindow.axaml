@@ -65,7 +65,8 @@
                 </MenuItem>
 
                 <MenuItem Header="_Debug">
-                    <MenuItem Header="Run without Debugging" IsEnabled="False" InputGesture="F5" />
+                    <MenuItem Header="Run without Debugging" Command="{Binding RunCommand}" HotKey="F5" InputGesture="F5" />
+                    <MenuItem Header="Stop" Command="{Binding StopCommand}" HotKey="Shift+F5" InputGesture="Shift+F5" />
                 </MenuItem>
 
                 <MenuItem Header="_Tools">
@@ -111,8 +112,11 @@
                     <Image Source="avares://slangide/Assets/Icons/save_all.png" Width="22" Height="22" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
-                <Button Classes="tool" IsEnabled="False" ToolTip.Tip="Run without Debugging (F5)">
+                <Button Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="Run without Debugging (F5)">
                     <Image Source="avares://slangide/Assets/Icons/run.png" Width="22" Height="22" />
+                </Button>
+                <Button Classes="tool" Command="{Binding StopCommand}" ToolTip.Tip="Stop (Shift+F5)">
+                    <TextBlock Text="■" FontSize="18" Foreground="#E5645F" VerticalAlignment="Center" />
                 </Button>
                 <Border Width="1" Margin="8,4" Background="{StaticResource SlangBorderBrush}" />
                 <Button Classes="tool" Command="{Binding ToggleBookmarkCommand}" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">

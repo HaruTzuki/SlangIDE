@@ -13,7 +13,28 @@ internal static class Program
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlangIDE", "cache"));
 
         Services.SettingsStore.Load();
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+
+        // No separate crash reporter: write the error to a file the user can attach to an issue.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => LogCrash(e.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, e) => LogCrash(e.Exception);
+
+        try
+        {
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        catch (Exception ex)
+        {
+            LogCrash(ex);
+            throw;
+        }
+    }
+
+    private static void LogCrash(Exception? exception)
+    {
+        if (exception is not null)
+        {
+            Core.Diagnostics.CrashLog.Write(AppInfo.CrashFolder, AppInfo.Version, exception);
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()

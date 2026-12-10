@@ -100,7 +100,7 @@ public class RunnerTests
         var windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
         var spec = windows
             ? new LaunchSpec("ping", new[] { "-n", "60", "127.0.0.1", "-w" }, Path.GetTempPath())
-            : new LaunchSpec("sleep", new[] { "60", "#" }, Path.GetTempPath());
+            : new LaunchSpec("sh", new[] { "-c", "sleep 60" }, Path.GetTempPath()); // the main file argument becomes $0
         var handle = new SlangRunner(spec).Start("1000", (_, _) => { });
         await Task.Delay(300);
         handle.Stop();

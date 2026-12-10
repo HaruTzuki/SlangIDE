@@ -1,0 +1,15 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Slang.IDE.Avalonia.Views.ConfirmWindow"
+        Icon="avares://slangide/Assets/slang_ide.ico"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource SlangWindowBackgroundBrush}">
+    <StackPanel Margin="28,24,28,22" Spacing="14">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="15" Foreground="{StaticResource SlangTextBrush}" />
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Classes="ghost" Content="Cancel" Click="OnCancel" MinWidth="100" HorizontalContentAlignment="Center" />
+            <Button x:Name="OkButton" Classes="primary" Click="OnOk" MinWidth="110" HorizontalContentAlignment="Center" />
+        </StackPanel>
+    </StackPanel>
+</Window>

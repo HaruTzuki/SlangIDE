@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Slang.IDE.Cache.Queries;
 using Slang.IDE.Core.Projects;
 using Slang.IDE.Domain.Entities.IDE;
@@ -111,7 +111,7 @@ namespace Slang.IDE.Core
             streamReader.Close();
 
             Sessions.SlangProject = project!;
-            Sessions.ProjectPath = Directory.GetParent(Directory.GetParent(projectPath).FullName).FullName + "\\";
+            Sessions.ProjectPath = Directory.GetParent(Directory.GetParent(projectPath).FullName).FullName + Path.DirectorySeparatorChar;
         }
 
         #endregion
@@ -138,6 +138,40 @@ namespace Slang.IDE.Core
             if (!ProjectQueriesCollection.Update(project.Id, project.Name))
                 throw new ArgumentException();
 
+        }
+
+        public static void PinRecent(string id) => ProjectQueriesCollection.Pin(id);
+
+        public static void RemoveRecent(string id) => ProjectQueriesCollection.Delete(id);
+
+        /// <summary>
+        /// Loads a .slangproject into <see cref="Sessions"/> and registers it in the recent projects
+        /// (matching by Id or by path, so the same project is never inserted twice).
+        /// </summary>
+        public static void OpenProject(string slangProjectPath)
+        {
+            LoadProject(slangProjectPath);
+
+            var projectId = Sessions.SlangProject.Id.ToString();
+            var fullPath = Path.GetFullPath(slangProjectPath);
+
+            var existing = LoadRecent().FirstOrDefault(x =>
+                string.Equals(x.Id, projectId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(Path.GetFullPath(x.Path), fullPath, StringComparison.OrdinalIgnoreCase));
+
+            if (existing != null)
+            {
+                UpdateRecentProject(existing);
+                return;
+            }
+
+            SaveRecent(new Project
+            {
+                Id = projectId,
+                Name = Sessions.SlangProject.Name,
+                Path = fullPath,
+                IsPinned = false
+            });
         }
         #endregion
     }

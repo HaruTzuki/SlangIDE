@@ -1,6 +1,5 @@
 ﻿using Slang.IDE.Cache.Interfaces;
 using Slang.IDE.Cache.Internals;
-using Slang.IDE.Cache.Properties;
 using Slang.IDE.Cache.Queries;
 using System;
 using System.IO;
@@ -20,9 +19,9 @@ namespace Slang.IDE.Cache
 
         private void InitialiseProperties()
         {
-            if(!Directory.Exists(Resources.CacheFolder))
+            if(!Directory.Exists(CacheLocation.Folder))
             {
-                Directory.CreateDirectory(Resources.CacheFolder);
+                Directory.CreateDirectory(CacheLocation.Folder);
             }
         }
     }

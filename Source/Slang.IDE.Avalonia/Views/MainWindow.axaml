@@ -6,15 +6,17 @@
         Title="{Binding Title}"
         Icon="avares://slangide/Assets/slang_ide.ico"
         Width="1100" Height="700"
+        WindowStartupLocation="CenterScreen"
         Background="{StaticResource SlangWindowBackgroundBrush}">
     <Grid RowDefinitions="*,Auto">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
             <Image Source="avares://slangide/Assets/logo.png" Width="256" />
-            <TextBlock Text="{Binding Title}" FontSize="20" HorizontalAlignment="Center"
+            <TextBlock Text="{Binding ProjectName}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center"
                        Foreground="{StaticResource SlangTextBrush}" />
+            <TextBlock Text="Project loaded." Classes="muted" HorizontalAlignment="Center" />
         </StackPanel>
         <Border Grid.Row="1" Background="{StaticResource SlangAccentBrush}" Padding="8,4">
-            <TextBlock Text="{Binding Status}" Foreground="{StaticResource SlangTextBrush}" />
+            <TextBlock Text="{Binding Status}" Foreground="White" />
         </Border>
     </Grid>
 </Window>

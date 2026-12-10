@@ -27,7 +27,7 @@
                    Foreground="{StaticResource SlangTextBrush}" />
         <StackPanel Spacing="6">
             <TextBlock Text="Slang middleware (smc) path" Foreground="{StaticResource SlangMutedTextBrush}" />
-            <TextBox x:Name="MiddlewareBox" Watermark="Empty: look next to the IDE" CornerRadius="8" Padding="12,10" />
+            <TextBox x:Name="MiddlewareBox" PlaceholderText="Empty: look next to the IDE" CornerRadius="8" Padding="12,10" />
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">

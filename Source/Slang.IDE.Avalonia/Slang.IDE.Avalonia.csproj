@@ -27,10 +27,23 @@
 		<ProjectReference Include="..\Slang.IDE.Core\Slang.IDE.Core.csproj" />
 		<ProjectReference Include="..\Slang.IDE.Cache\Slang.IDE.Cache.csproj" />
 		<ProjectReference Include="..\Slang.IDE.Domain\Slang.IDE.Domain.csproj" />
+		<!-- Built before the IDE so "Run" works from the build output; only its files are copied, not referenced. -->
+		<ProjectReference Include="..\SlangMiddleware\SlangMiddleware.csproj" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
+
+	<!-- Copy the Slang middleware (smc) and the compiler next to the IDE so Run finds them. -->
+	<Target Name="CopySlangTools" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+		<MSBuild Projects="..\SlangMiddleware\SlangMiddleware.csproj" Targets="GetTargetPath">
+			<Output TaskParameter="TargetOutputs" PropertyName="SmcDll" />
+		</MSBuild>
+		<ItemGroup>
+			<SmcFile Include="$([System.IO.Path]::GetDirectoryName('$(SmcDll)'))\smc.*;$([System.IO.Path]::GetDirectoryName('$(SmcDll)'))\slangcli.exe" Exclude="**\*.pdb" />
+		</ItemGroup>
+		<Copy SourceFiles="@(SmcFile)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+	</Target>
 
 </Project>

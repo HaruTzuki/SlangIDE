@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # The Avalonia app and its Core library build everywhere.
+      # The WinForms IDE only builds on Windows, so the full solution is built there.
+      - name: Build (Avalonia)
+        run: dotnet build Source/Slang.IDE.Avalonia -c Release
+      - name: Test
+        run: dotnet test Source/Slang.IDE.Core.Tests -c Release
+      - name: Build (full solution, WinForms included)
+        if: runner.os == 'Windows'
+        run: dotnet build Source/IDE.sln -c Release
+
+  package:
+    name: Package ${{ matrix.rid }}
+    needs: build-test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest, rid: linux-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        shell: bash
+        run: bash Source/publish.sh ${{ matrix.rid }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slangide-${{ matrix.rid }}
+          path: |
+            Source/artifacts/slangide-${{ matrix.rid }}.zip
+            Source/artifacts/slangide-${{ matrix.rid }}.tar.gz
+          if-no-files-found: error

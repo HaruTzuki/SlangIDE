@@ -398,3 +398,4 @@ FodyWeavers.xsd
 *.sln.iml
 # JetBrains Rider / IDE settings folders
 .idea/
+artifacts/

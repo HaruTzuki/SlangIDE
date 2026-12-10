@@ -2,7 +2,7 @@
 using Slang.IDE.Domain.Entities.IDE;
 using System;
 using System.Collections.Generic;
-using System.Data.SQLite;
+using Microsoft.Data.Sqlite;
 using System.Text;
 using Slang.IDE.Shared.Extensions;
 
@@ -11,12 +11,12 @@ namespace Slang.IDE.Cache.Queries
 #nullable disable
     public static class ProjectQueriesCollection
     {
-        private static readonly SQLiteConnection _connection = new SQLiteConnection(Consts.ConnectionString);
+        private static readonly SqliteConnection _connection = new SqliteConnection(Consts.ConnectionString);
 
         public static void CreateTable()
         {
             CheckConnection();
-            using var command = new SQLiteCommand(@"CREATE TABLE IF NOT EXISTS Projects (Id TEXT
+            using var command = new SqliteCommand(@"CREATE TABLE IF NOT EXISTS Projects (Id TEXT
 , Name TEXT
 , Path TEXT
 , IsPinned INTEGER
@@ -31,7 +31,7 @@ namespace Slang.IDE.Cache.Queries
         {
             CheckConnection();
 
-            using var command = new SQLiteCommand(@"INSERT INTO Projects (Id, Name, Path, IsPinned, Created, Updated) VALUES (@Id, @Name, @Path, 0, strftime('%s','now'), strftime('%s','now'))", _connection);
+            using var command = new SqliteCommand(@"INSERT INTO Projects (Id, Name, Path, IsPinned, Created, Updated) VALUES (@Id, @Name, @Path, 0, strftime('%s','now'), strftime('%s','now'))", _connection);
             command.Parameters.AddWithValue("@Id", id);
             command.Parameters.AddWithValue("@Name", name);
             command.Parameters.AddWithValue("@Path", path);
@@ -42,7 +42,7 @@ namespace Slang.IDE.Cache.Queries
         public static bool Delete(string id)
         {
             CheckConnection();
-            using var command = new SQLiteCommand("DELETE FROM Projects WHERE Id = @Id", _connection);
+            using var command = new SqliteCommand("DELETE FROM Projects WHERE Id = @Id", _connection);
             command.Parameters.AddWithValue("@Id", id);
 
             return command.ExecuteNonQuery() > 0;
@@ -51,7 +51,7 @@ namespace Slang.IDE.Cache.Queries
         public static bool Pin(string id)
         {
             CheckConnection();
-            using var command = new SQLiteCommand("UPDATE Projects SET IsPinned = CASE WHEN IsPinned = 0 THEN 1 ELSE 0 END WHERE Id = @Id", _connection);
+            using var command = new SqliteCommand("UPDATE Projects SET IsPinned = CASE WHEN IsPinned = 0 THEN 1 ELSE 0 END WHERE Id = @Id", _connection);
             command.Parameters.AddWithValue("@Id", id);
 
             return command.ExecuteNonQuery() > 0;
@@ -60,7 +60,7 @@ namespace Slang.IDE.Cache.Queries
         public static IEnumerable<Project> FetchAll()
         {
             CheckConnection();
-            using var command = new SQLiteCommand("SELECT Id, Name, Path, IsPinned, Updated FROM Projects ORDER BY Updated ASC", _connection);
+            using var command = new SqliteCommand("SELECT Id, Name, Path, IsPinned, Updated FROM Projects ORDER BY Updated ASC", _connection);
 
             var reader = command.ExecuteReader();
 
@@ -83,7 +83,7 @@ namespace Slang.IDE.Cache.Queries
         public static Project FetchSigle(string id)
         {
             CheckConnection();
-            using var command = new SQLiteCommand("SELECT * FROM Projects WHERE Id = @Id", _connection);
+            using var command = new SqliteCommand("SELECT * FROM Projects WHERE Id = @Id", _connection);
 
             var reader = command.ExecuteReader();
 
@@ -100,7 +100,7 @@ namespace Slang.IDE.Cache.Queries
         {
             CheckConnection();
 
-            using var command = new SQLiteCommand("UPDATE Projects SET Updated = strftime('%s','now'), Name = @Name WHERE Id = @Id", _connection);
+            using var command = new SqliteCommand("UPDATE Projects SET Updated = strftime('%s','now'), Name = @Name WHERE Id = @Id", _connection);
             command.Parameters.AddWithValue("@Name", name);
             command.Parameters.AddWithValue("@Id", id);
 

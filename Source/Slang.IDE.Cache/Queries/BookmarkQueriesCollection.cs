@@ -1,4 +1,4 @@
-﻿using Slang.IDE.Cache.Internals;
+using Slang.IDE.Cache.Internals;
 using Slang.IDE.Domain.Entities.IDE;
 using System;
 using System.Collections.Generic;
@@ -50,53 +50,9 @@ namespace Slang.IDE.Cache.Queries
             return command.ExecuteNonQuery() > 0;
         }
 
-        public static bool RemoveAllBookmarks()
-        {
-            CheckConnection();
-            using var command = new SqliteCommand("DELETE FROM Bookmarks", _connection);
-
-            return command.ExecuteNonQuery() > 0;
-        }
-
-        public static bool Rename(string name, string filePath, int line)
-        {
-            using var command = new SqliteCommand("UPDATE Bookmarks SET Name = @Name WHERE FilePath = @FilePath AND Line = @Line", _connection);
-            command.Parameters.AddWithValue("@Name", name);
-            command.Parameters.AddWithValue("@FilePath", filePath);
-            command.Parameters.AddWithValue("@Line", line);
-
-            return command.ExecuteNonQuery() > 0;
-        }
-
         public static IEnumerable<Bookmark> FetchAll()
         {
             using var command = new SqliteCommand("SELECT * FROM Bookmarks ORDER BY Created ASC", _connection);
-
-            var reader = command.ExecuteReader();
-
-            var list = new List<Bookmark>();
-            while (reader.Read())
-            {
-                list.Add(new Bookmark
-                {
-                    Name = reader.GetString(reader.GetOrdinal("Name")),
-                    FilePath = reader.GetString(reader.GetOrdinal("FilePath")),
-                    Line = reader.GetInt32(reader.GetOrdinal("Line")),
-                    Id = reader.GetString(reader.GetOrdinal("Id"))
-                });
-            }
-
-            return list;
-        }
-
-        public static IEnumerable<Bookmark> FetchAll(string filter)
-        {
-            if (string.IsNullOrEmpty(filter))
-                throw new ArgumentNullException(nameof(filter));
-            CheckConnection();
-
-            using var command = new SqliteCommand("SELECT * FROM Bookmarks WHERE FilePath = @FilePath ORDER BY Created ASC", _connection);
-            command.Parameters.AddWithValue("@FilePath", filter);
 
             var reader = command.ExecuteReader();
 

@@ -1,4 +1,4 @@
-﻿using Slang.IDE.Cache.Internals;
+using Slang.IDE.Cache.Internals;
 using Slang.IDE.Domain.Entities.IDE;
 using System;
 using System.Collections.Generic;
@@ -78,22 +78,6 @@ namespace Slang.IDE.Cache.Queries
             }
 
             return list;
-        }
-
-        public static Project FetchSigle(string id)
-        {
-            CheckConnection();
-            using var command = new SqliteCommand("SELECT * FROM Projects WHERE Id = @Id", _connection);
-
-            var reader = command.ExecuteReader();
-
-            return new Project
-            {
-                Id = reader.GetString(reader.GetOrdinal("Id")),
-                Name = reader.GetString(reader.GetOrdinal("Name")),
-                Path = reader.GetString(reader.GetOrdinal("Path")),
-                IsPinned = reader.GetBoolean(reader.GetOrdinal("IsPinned"))
-            };
         }
 
         public static bool Update(string id, string name)

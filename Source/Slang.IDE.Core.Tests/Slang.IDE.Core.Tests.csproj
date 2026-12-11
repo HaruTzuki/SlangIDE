@@ -18,6 +18,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\SlangMiddleware\SourceJoiner.cs" Link="SourceJoiner.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Slang.IDE.Core\Slang.IDE.Core.csproj" />
     <ProjectReference Include="..\Slang.IDE.Cache\Slang.IDE.Cache.csproj" />
   </ItemGroup>

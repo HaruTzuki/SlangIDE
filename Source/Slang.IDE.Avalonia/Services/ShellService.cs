@@ -26,6 +26,20 @@ public static class ShellService
         }
     }
 
+    /// <summary>Opens an address in the default browser. Returns false when this computer has no browser to open it.</summary>
+    public static bool OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            return true;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     private static void Start(string fileName, string arguments)
         => Process.Start(new ProcessStartInfo(fileName, arguments) { UseShellExecute = false });
 }

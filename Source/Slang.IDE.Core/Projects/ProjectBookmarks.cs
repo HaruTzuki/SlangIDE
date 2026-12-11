@@ -34,12 +34,17 @@ namespace Slang.IDE.Core.Projects
                 BookmarkQueriesCollection.Delete(id, stale.FilePath, stale.Line);
             }
 
+            // Names count up inside this project only: the next number after the highest one in use.
+            var next = LoadAll().Select(b => NumberOf(b.Name)).DefaultIfEmpty(0).Max() + 1;
             var path = ProjectItems.GetFullPath(fileId);
             foreach (var line in wanted.Where(l => current.All(b => b.Line != l)).OrderBy(l => l))
             {
-                BookmarkQueriesCollection.Insert(id, path, line);
+                BookmarkQueriesCollection.Insert(id, $"Bookmark{next++}", path, line);
             }
         }
+
+        private static int NumberOf(string name)
+            => name.StartsWith("Bookmark", StringComparison.Ordinal) && int.TryParse(name.AsSpan("Bookmark".Length), out var n) ? n : 0;
 
         /// <summary>Removes the bookmarks of this project only (other projects keep theirs).</summary>
         public static void RemoveAll()

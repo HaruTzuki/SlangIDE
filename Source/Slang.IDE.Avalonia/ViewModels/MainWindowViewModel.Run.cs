@@ -21,7 +21,11 @@ public partial class MainWindowViewModel
     [RelayCommand(CanExecute = nameof(CanRun))]
     private async Task Run()
     {
-        var mainFile = Sessions.SlangProject?.Files.FirstOrDefault(f => f.Name == "main.slang");
+        // The shallowest main.slang wins, so src/main.slang beats one in a sub folder.
+        var mainFile = Sessions.SlangProject?.Files
+            .Where(f => f.Name == "main.slang")
+            .OrderBy(f => f.FilePath.Count(c => c == '/'))
+            .FirstOrDefault(f => File.Exists(ProjectItems.GetFullPath(f.Id)));
         if (mainFile is null)
         {
             ShowOutputWindow();

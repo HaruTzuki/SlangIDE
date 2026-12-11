@@ -75,6 +75,7 @@
 
                 <MenuItem Header="_Options">
                     <MenuItem Header="Preferences" Command="{Binding PreferencesCommand}" />
+                    <MenuItem Header="Report a problem" Command="{Binding ReportProblemCommand}" />
                     <MenuItem Header="About" Command="{Binding AboutCommand}" />
                 </MenuItem>
             </Menu>

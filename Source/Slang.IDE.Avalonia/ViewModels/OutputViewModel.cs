@@ -14,18 +14,30 @@ public partial class OutputViewModel : ViewModelBase
     public static readonly IBrush SuccessBrush = new SolidColorBrush(Color.Parse("#4EC94E"));
     public static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#E5645F"));
 
+    // A program that prints in a loop must not fill the memory.
+    private const int MaxLines = 10_000;
+
     public ObservableCollection<OutputLine> Lines { get; } = new();
+
+    private void Add(OutputLine line)
+    {
+        Lines.Add(line);
+        if (Lines.Count > MaxLines)
+        {
+            Lines.RemoveAt(0);
+        }
+    }
 
     public void WriteLine(string text, IBrush? brush = null)
     {
         var line = new OutputLine(text, brush ?? DefaultBrush);
         if (Dispatcher.UIThread.CheckAccess())
         {
-            Lines.Add(line);
+            Add(line);
         }
         else
         {
-            Dispatcher.UIThread.Post(() => Lines.Add(line));
+            Dispatcher.UIThread.Post(() => Add(line));
         }
     }
 

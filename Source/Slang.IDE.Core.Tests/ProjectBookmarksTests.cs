@@ -52,4 +52,13 @@ public class ProjectBookmarksTests : IDisposable
         Assert.StartsWith("Bookmark", entry.Name);
         Assert.EndsWith("main.slang", entry.FilePath);
     }
+
+    [Fact]
+    public void Names_stay_unique_past_nine_bookmarks()
+    {
+        ProjectBookmarks.SetLines(_file, Enumerable.Range(1, 12));
+        var names = ProjectBookmarks.LoadAll().Select(b => b.Name).ToList();
+        Assert.Equal(12, names.Distinct().Count());
+        Assert.Contains("Bookmark12", names);
+    }
 }

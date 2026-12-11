@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Slang.IDE.Cache.Queries;
 using Slang.IDE.Core.Projects;
 using Slang.IDE.Domain.Entities.IDE;
@@ -88,9 +88,12 @@ namespace Slang.IDE.Core
 
         public static void UpdateProject()
         {
-            // Load Existing
-            using var sw = new StreamWriter(Path.Combine(Sessions.ProjectPath, Sessions.SlangProject.FilePath, $"{Sessions.SlangProject.Name}.slangproject"));
-            sw.WriteLine(JsonConvert.SerializeObject(Sessions.SlangProject, Formatting.Indented));
+            var path = Path.Combine(Sessions.ProjectPath, Sessions.SlangProject.FilePath, $"{Sessions.SlangProject.Name}.slangproject");
+
+            // Write a temp file first so a crash never leaves a half written project file.
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, JsonConvert.SerializeObject(Sessions.SlangProject, Formatting.Indented));
+            File.Move(temp, path, overwrite: true);
         }
 
         public static void LoadProject(string projectPath)
@@ -100,18 +103,24 @@ namespace Slang.IDE.Core
                 throw new ArgumentNullException(nameof(projectPath), "You must provide a path");
             }
 
-            // Find the slangproject
-            if (!projectPath.EndsWith(".slangproject"))
+            if (!projectPath.EndsWith(".slangproject", StringComparison.OrdinalIgnoreCase))
             {
-                throw new NullReferenceException("There is not Slang Project in this directory.");
+                throw new ArgumentException("There is not Slang Project in this directory.", nameof(projectPath));
             }
 
-            using var streamReader = new StreamReader(projectPath);
-            var project = JsonConvert.DeserializeObject<SlangProject>(streamReader.ReadToEnd());
-            streamReader.Close();
+            var project = JsonConvert.DeserializeObject<SlangProject>(File.ReadAllText(projectPath))
+                ?? throw new InvalidOperationException("The project file is empty.");
 
-            Sessions.SlangProject = project!;
-            Sessions.ProjectPath = Directory.GetParent(Directory.GetParent(projectPath).FullName).FullName + Path.DirectorySeparatorChar;
+            // The project file lives in <root>/<FilePath>/<Name>.slangproject; the root is derived from that layout.
+            var root = Directory.GetParent(Directory.GetParent(Path.GetFullPath(projectPath))!.FullName)!.FullName;
+            var expected = Path.GetFullPath(Path.Combine(root, project.FilePath ?? string.Empty, $"{project.Name}.slangproject"));
+            if (!string.Equals(expected, Path.GetFullPath(projectPath), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("The project file is not in its project folder, so its files cannot be found. Move it back or recreate the project.");
+            }
+
+            Sessions.SlangProject = project;
+            Sessions.ProjectPath = root + Path.DirectorySeparatorChar;
         }
 
         #endregion

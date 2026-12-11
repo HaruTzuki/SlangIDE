@@ -8,12 +8,7 @@ namespace Slang.IDE.Cache.Queries
 {
     public static class BookmarkQueriesCollection
     {
-        private static readonly SqliteConnection _connection;
-        static BookmarkQueriesCollection()
-        {
-            _connection = new SqliteConnection(Consts.ConnectionString);
-            _connection.Open();
-        }
+        private static readonly SqliteConnection _connection = new SqliteConnection(Consts.ConnectionString);
 
         public static void CreateTable()
         {
@@ -28,12 +23,12 @@ namespace Slang.IDE.Cache.Queries
             command.ExecuteNonQuery();
         }
 
-        public static bool Insert(string id, string filePath, int line)
+        public static bool Insert(string id, string name, string filePath, int line)
         {
-            using var command = new SqliteCommand("INSERT INTO Bookmarks (Id, Name, FilePath, Line, Created)" +
-                " SELECT @Id, @Name || (SELECT ifnull(max(substr(Name, 9, 1)),0)+1 from Bookmarks WHERE Name like '%Bookmark%'), @FilePath, @Line, strftime('%s','now')", _connection);
+            CheckConnection();
+            using var command = new SqliteCommand("INSERT INTO Bookmarks (Id, Name, FilePath, Line, Created) VALUES (@Id, @Name, @FilePath, @Line, strftime('%s','now'))", _connection);
             command.Parameters.AddWithValue("@Id", id);
-            command.Parameters.AddWithValue("@Name", "Bookmark");
+            command.Parameters.AddWithValue("@Name", name);
             command.Parameters.AddWithValue("@FilePath", filePath);
             command.Parameters.AddWithValue("@Line", line);
 
@@ -42,6 +37,7 @@ namespace Slang.IDE.Cache.Queries
 
         public static bool Delete(string id, string filePath, int line)
         {
+            CheckConnection();
             using var command = new SqliteCommand("DELETE FROM Bookmarks WHERE FilePath = @FilePath AND Line = @Line AND Id = @Id", _connection);
             command.Parameters.AddWithValue("@Id", id);
             command.Parameters.AddWithValue("@FilePath", filePath);
@@ -52,9 +48,10 @@ namespace Slang.IDE.Cache.Queries
 
         public static IEnumerable<Bookmark> FetchAll()
         {
+            CheckConnection();
             using var command = new SqliteCommand("SELECT * FROM Bookmarks ORDER BY Created ASC", _connection);
 
-            var reader = command.ExecuteReader();
+            using var reader = command.ExecuteReader();
 
             var list = new List<Bookmark>();
             while (reader.Read())

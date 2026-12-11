@@ -201,6 +201,7 @@
                         </Style>
                         <!-- Tab look like VS Code: the open tab takes the editor colour, no underline. -->
                         <Style Selector="TabItem"><Setter Property="Background" Value="Transparent" /><Setter Property="CornerRadius" Value="6,6,0,0" /><Setter Property="Margin" Value="2,4,0,0" /></Style>
+                        <Style Selector="TabItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="CornerRadius" Value="8,8,0,0" /></Style>
                         <Style Selector="TabItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SlangHoverBrush}" /></Style>
                         <Style Selector="TabItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SlangEditorBackgroundBrush}" /></Style>
                         <Style Selector="TabItem /template/ Border#PART_SelectedPipe"><Setter Property="IsVisible" Value="False" /></Style>

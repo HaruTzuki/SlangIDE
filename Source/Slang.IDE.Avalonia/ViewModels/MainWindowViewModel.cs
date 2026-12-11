@@ -553,6 +553,37 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void About() => ShowAboutDialog?.Invoke();
 
+    /// <summary>Opens a pre-filled GitHub issue in the browser, with the newest crash report if there is one.</summary>
+    [RelayCommand]
+    private void ReportProblem()
+    {
+        string? trace = null;
+        try
+        {
+            var newest = Directory.Exists(AppInfo.CrashFolder)
+                ? new DirectoryInfo(AppInfo.CrashFolder).GetFiles("crash-*.txt").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()
+                : null;
+            trace = newest is null ? null : File.ReadAllText(newest.FullName);
+        }
+        catch (IOException)
+        {
+            // No crash report is better than no way to report.
+        }
+
+        var url = Core.Diagnostics.ProblemReport.BuildUrl(
+            AppInfo.Version,
+            System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+            System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+            trace,
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            Environment.UserName,
+            Environment.MachineName);
+
+        StatusMessage = Services.ShellService.OpenUrl(url)
+            ? "Opened the problem report in your browser"
+            : "No browser found. Report problems at " + Core.Diagnostics.ProblemReport.NewIssueUrl;
+    }
+
     private async void OpenPath(string path)
     {
         if (!await ConfirmLeaveAsync())

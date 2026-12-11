@@ -1,140 +1,73 @@
-﻿using SlangMiddleware.Properties;
+using SlangMiddleware;
+using SlangMiddleware.Properties;
 using System.Diagnostics;
-using System.Text;
-using System.Text.RegularExpressions;
 
-if (args.Length < 0)
+if (args.Length == 0)
 {
-    Console.WriteLine("You must provide the path of the .slang file which has the main function");
+    Console.Error.WriteLine("You must provide the path of the .slang file which has the main function");
+    return 1;
 }
 
 var sourceFile = args[0];
-var sourceFilePath = Path.GetDirectoryName(sourceFile);
+Console.WriteLine(sourceFile);
 
-Console.WriteLine($"{sourceFile}");
-
-
-// Gets all other arguments
-var arguments = args.ToList();
-arguments.RemoveAt(0);
-
-var sb = new StringBuilder();
-
-// Reads the content of main.slang
-var content = File.ReadAllText(sourceFile);
-
-builtInFunctions(sb);
-buildText(sb, sourceFilePath!, sourceFile);
-
-
-var tempFile = createTempFile(sb);
-
-await startCli(tempFile);
-
-// After run remove file.
-File.Delete(tempFile);
-
-searchArguments(arguments, sb);
-
-
-// Build Text
-static void buildText(StringBuilder sb, string mainFolder, string sourceFile)
+string program;
+try
 {
-    var line = string.Empty;
-    using var sr = new StreamReader(sourceFile);
-
-   
-
-    while ((line = sr.ReadLine()) != null)
-    {
-        if (line.StartsWith("#add", StringComparison.Ordinal))
-        {
-            // It means you have other function file.
-            var pseudoPath = (from Match match in Regex.Matches(line, "\"([^\"]*)\"")
-                              select match.ToString()).First();
-
-            buildText(sb, mainFolder, Path.Combine(mainFolder, $"{pseudoPath.Trim('"')}.slang"));
-        }
-        else
-        {
-            if(line.Contains("//"))
-            {
-                return;
-            }
-            sb.AppendLine(line);
-        }
-    }
-
-    if (sb.ToString().Contains("main"))
-    {
-        sb.AppendLine("main();");
-    }
+    program = SourceJoiner.Join(sourceFile);
+}
+catch (Exception ex) when (ex is InvalidOperationException or IOException)
+{
+    Console.Error.WriteLine(ex.Message);
+    return 1;
 }
 
-static void builtInFunctions(StringBuilder sb)
+// -s shows the combined code.
+if (args.Skip(1).Contains("-s"))
 {
-    sb.AppendLine("fn printer(x:int) { x; }");
+    Console.WriteLine(program);
 }
 
-// Create Temp File
-static string createTempFile(StringBuilder sb)
+// The program is run from the system temp folder; the file is removed afterwards.
+// Stop kills smc before it can clean up, so files left by an earlier run are removed here.
+foreach (var old in Directory.EnumerateFiles(Path.GetTempPath(), "slang-*.slang").Where(f => File.GetLastWriteTimeUtc(f) < DateTime.UtcNow.AddDays(-1)))
 {
-    if (!Directory.Exists(Resources.TEMP_FILES_PATH))
-    {
-        Directory.CreateDirectory(Resources.TEMP_FILES_PATH);
-    }
-
-    var tempFilePath = Path.Combine(Resources.TEMP_FILES_PATH, $"{Guid.NewGuid():N}.slang");
-
-    try
-    {
-        File.WriteAllText(tempFilePath, sb.ToString());
-    }
-    catch (IOException ex)
-    {
-        throw;
-    }
-
-    return tempFilePath;
+    try { File.Delete(old); } catch (IOException) { }
 }
 
-// Open Process of CLI
-static async Task startCli(string tempFile)
+var tempFile = Path.Combine(Path.GetTempPath(), $"slang-{Guid.NewGuid():N}.slang");
+try
 {
-    var startInfo = new ProcessStartInfo();
-    startInfo.UseShellExecute = false;
-    startInfo.RedirectStandardOutput = true;
-    startInfo.RedirectStandardError = true;
-    startInfo.RedirectStandardInput = true;
-    startInfo.Arguments = tempFile;
-    startInfo.CreateNoWindow = true;
-    startInfo.FileName = Resources.SLANG_COMPILER_WIN;
+    File.WriteAllText(tempFile, program);
+    await RunCompiler(tempFile);
+}
+finally
+{
+    File.Delete(tempFile);
+}
 
-    var process = new Process();
-    process.StartInfo = startInfo;
+return 0;
 
-    process.OutputDataReceived += async (ss, ee) =>
+static async Task RunCompiler(string file)
+{
+    var startInfo = new ProcessStartInfo
     {
-        Console.WriteLine(ee.Data);
+        FileName = Resources.SLANG_COMPILER_WIN,
+        Arguments = file,
+        UseShellExecute = false,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        CreateNoWindow = true,
     };
+
+    using var process = new Process { StartInfo = startInfo };
+    process.OutputDataReceived += (_, e) => { if (e.Data is not null) Console.WriteLine(e.Data); };
+    process.ErrorDataReceived += (_, e) => { if (e.Data is not null) Console.Error.WriteLine(e.Data); };
 
     process.Start();
     process.BeginOutputReadLine();
+    process.BeginErrorReadLine();
     await process.WaitForExitAsync();
-}
-
-// Search arguments
-static void searchArguments(List<string> arguments, StringBuilder sb)
-{
-    foreach (var arg in arguments)
-    {
-        switch (arg)
-        {
-            case "-s": // Show the combine code;
-                Console.WriteLine(sb.ToString());
-                break;
-            default:
-                break;
-        }
-    }
+    // Second wait flushes the redirected output readers.
+    process.WaitForExit();
 }

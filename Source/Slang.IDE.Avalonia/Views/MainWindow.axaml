@@ -14,10 +14,10 @@
     <DockPanel>
         <!-- Menu. Items that depend on the editor/tool windows are disabled until their step lands (#12-#17). -->
         <Border DockPanel.Dock="Top" Background="{StaticResource SlangSidebarBackgroundBrush}">
-            <Menu Margin="4,2">
+            <Menu x:Name="MainMenu" Margin="4,2">
                 <MenuItem Header="_File">
-                    <MenuItem Header="_New Project..." Command="{Binding NewProjectCommand}" HotKey="Ctrl+Shift+N" />
-                    <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" HotKey="Ctrl+Shift+O" />
+                    <MenuItem Header="_New Project..." Command="{Binding NewProjectCommand}" />
+                    <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" />
                     <MenuItem x:Name="RecentMenu" Header="Recent Projects" />
                     <Separator />
                     <MenuItem Header="_Close Project" Command="{Binding CloseProjectCommand}" />
@@ -25,31 +25,31 @@
                 </MenuItem>
 
                 <MenuItem Header="_Edit">
-                    <MenuItem Header="Save" Command="{Binding SaveCommand}" HotKey="Ctrl+S" />
-                    <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" HotKey="Ctrl+Shift+S" />
+                    <MenuItem Header="Save" Command="{Binding SaveCommand}" />
+                    <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" />
                     <Separator />
                     <MenuItem Header="_Find &amp; Replace">
-                        <MenuItem Header="_Quick Find" Command="{Binding QuickFindCommand}" HotKey="Ctrl+F" />
-                        <MenuItem Header="_Advanced Find" Command="{Binding AdvancedFindCommand}" HotKey="Ctrl+Shift+F" />
+                        <MenuItem Header="_Quick Find" Command="{Binding QuickFindCommand}" />
+                        <MenuItem Header="_Advanced Find" Command="{Binding AdvancedFindCommand}" />
                     </MenuItem>
-                    <MenuItem Header="_Go to Line..." Command="{Binding GoToLineCommand}" HotKey="Ctrl+G" />
+                    <MenuItem Header="_Go to Line..." Command="{Binding GoToLineCommand}" />
                     <Separator />
-                    <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-                    <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
+                    <MenuItem Header="Undo" Command="{Binding UndoCommand}" />
+                    <MenuItem Header="Redo" Command="{Binding RedoCommand}" />
                     <Separator />
-                    <MenuItem Header="Cut" Command="{Binding CutCommand}" InputGesture="Ctrl+X" />
-                    <MenuItem Header="Copy" Command="{Binding CopyCommand}" InputGesture="Ctrl+C" />
-                    <MenuItem Header="Paste" Command="{Binding PasteCommand}" InputGesture="Ctrl+V" />
-                    <MenuItem Header="Select All" Command="{Binding SelectAllCommand}" InputGesture="Ctrl+A" />
+                    <MenuItem Header="Cut" Command="{Binding CutCommand}" />
+                    <MenuItem Header="Copy" Command="{Binding CopyCommand}" />
+                    <MenuItem Header="Paste" Command="{Binding PasteCommand}" />
+                    <MenuItem Header="Select All" Command="{Binding SelectAllCommand}" />
                     <Separator />
                     <MenuItem Header="Bookmarks">
-                        <MenuItem Header="Toggle Bookmark" Command="{Binding ToggleBookmarkCommand}" HotKey="Ctrl+K" />
-                        <MenuItem Header="Next Bookmark" Command="{Binding NextBookmarkCommand}" HotKey="F2" />
-                        <MenuItem Header="Previous Bookmark" Command="{Binding PreviousBookmarkCommand}" HotKey="Shift+F2" />
-                        <MenuItem Header="Remove all Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" HotKey="Ctrl+D" />
+                        <MenuItem Header="Toggle Bookmark" Command="{Binding ToggleBookmarkCommand}" />
+                        <MenuItem Header="Next Bookmark" Command="{Binding NextBookmarkCommand}" />
+                        <MenuItem Header="Previous Bookmark" Command="{Binding PreviousBookmarkCommand}" />
+                        <MenuItem Header="Remove all Bookmarks" Command="{Binding RemoveAllBookmarksCommand}" />
                     </MenuItem>
                     <MenuItem Header="Breakpoints">
-                        <MenuItem Header="Toggle Breakpoint" Command="{Binding ToggleBreakpointCommand}" HotKey="F9" />
+                        <MenuItem Header="Toggle Breakpoint" Command="{Binding ToggleBreakpointCommand}" />
                     </MenuItem>
                 </MenuItem>
 
@@ -65,8 +65,8 @@
                 </MenuItem>
 
                 <MenuItem Header="_Debug">
-                    <MenuItem Header="Run without Debugging" Command="{Binding RunCommand}" HotKey="F5" InputGesture="F5" />
-                    <MenuItem Header="Stop" Command="{Binding StopCommand}" HotKey="Shift+F5" InputGesture="Shift+F5" />
+                    <MenuItem Header="Run without Debugging" Command="{Binding RunCommand}" />
+                    <MenuItem Header="Stop" Command="{Binding StopCommand}" />
                 </MenuItem>
 
                 <MenuItem Header="_Tools">
@@ -150,12 +150,12 @@
                         <TreeView.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="New">
-                                    <MenuItem Header="Slang File (.slang)" Command="{Binding Explorer.NewFileCommand}" InputGesture="Ctrl+N" />
-                                    <MenuItem Header="New Folder" Command="{Binding Explorer.NewFolderCommand}" InputGesture="Ctrl+D" />
+                                    <MenuItem Header="Slang File (.slang)" Command="{Binding Explorer.NewFileCommand}" />
+                                    <MenuItem Header="New Folder" Command="{Binding Explorer.NewFolderCommand}" />
                                 </MenuItem>
                                 <Separator />
-                                <MenuItem Header="Rename" Command="{Binding Explorer.RenameCommand}" InputGesture="F2" />
-                                <MenuItem Header="Delete" Command="{Binding Explorer.DeleteCommand}" InputGesture="Delete" />
+                                <MenuItem Header="Rename" Command="{Binding Explorer.RenameCommand}" />
+                                <MenuItem Header="Delete" Command="{Binding Explorer.DeleteCommand}" />
                                 <Separator />
                                 <MenuItem Header="Show in folder" Command="{Binding Explorer.ShowInFolderCommand}" />
                             </ContextMenu>

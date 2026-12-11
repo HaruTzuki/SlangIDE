@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Core.Settings;
+using Slang.IDE.Core.Themes;
 
 namespace Slang.IDE.Avalonia.Views;
 
@@ -20,6 +21,7 @@ public partial class PreferencesWindow : Window
             fonts.Insert(0, current.EditorFontFamily);
         }
 
+        ThemeBox.ItemsSource = new[] { ThemePalette.Light, ThemePalette.Dark, ThemePalette.System };
         FontBox.ItemsSource = fonts;
         Load(current);
 
@@ -33,6 +35,7 @@ public partial class PreferencesWindow : Window
     {
         var fonts = (IEnumerable<string>)FontBox.ItemsSource!;
         FontBox.SelectedItem = fonts.FirstOrDefault(f => string.Equals(f, s.EditorFontFamily, StringComparison.OrdinalIgnoreCase));
+        ThemeBox.SelectedItem = s.Theme;
         SizeBox.Value = s.EditorFontSize;
         BoldBox.IsChecked = s.EditorBold;
         ItalicBox.IsChecked = s.EditorItalic;
@@ -43,6 +46,7 @@ public partial class PreferencesWindow : Window
     private UserSettings Read()
     {
         var s = SettingsStore.Current.Clone();
+        s.Theme = ThemeBox.SelectedItem as string ?? ThemePalette.Light;
         s.EditorFontFamily = FontBox.SelectedItem as string ?? UserSettings.DefaultFontFamily;
         s.EditorFontSize = (int)Math.Round(SizeBox.Value ?? 10);
         s.EditorBold = BoldBox.IsChecked == true;

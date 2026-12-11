@@ -6,16 +6,15 @@
              x:DataType="vm:EditorTabViewModel">
     <Grid>
     <ae:TextEditor x:Name="Editor"
-                   Background="{StaticResource SlangEditorBackgroundBrush}"
-                   Foreground="{StaticResource SlangTextBrush}"
-                   LineNumbersForeground="#616161"
+                   Background="{DynamicResource SlangEditorBackgroundBrush}"
+                   Foreground="{DynamicResource SlangTextBrush}"
                    ShowLineNumbers="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                    WordWrap="False" Padding="4,0" />
 
     <!-- Find / replace bar -->
     <Border DataContext="{Binding Find}" x:DataType="vm:FindViewModel" IsVisible="{Binding IsOpen}"
             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,22,0" Padding="10,8" CornerRadius="8"
-            Background="{StaticResource SlangPanelBackgroundBrush}" BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="1"
+            Background="{DynamicResource SlangPanelBackgroundBrush}" BorderBrush="{DynamicResource SlangBorderBrush}" BorderThickness="1"
             BoxShadow="0 4 14 0 #66000000">
         <StackPanel Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="6">

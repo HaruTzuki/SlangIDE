@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using AvaloniaEdit.Folding;
 using Slang.IDE.Avalonia.Editor;
+using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Avalonia.ViewModels;
 
 namespace Slang.IDE.Avalonia.Views;
@@ -27,11 +28,18 @@ public partial class EditorView : UserControl
         Editor.Options.IndentationSize = 4;
         Editor.Options.EnableHyperlinks = false;
         Editor.Options.EnableEmailHyperlinks = false;
-        area.Caret.CaretBrush = Brushes.WhiteSmoke;
-        area.SelectionBrush = new SolidColorBrush(Color.Parse("#114D9C"));
+        // These brushes change colour in place when the theme changes.
+        area.Caret.CaretBrush = ThemeService.Caret;
+        area.SelectionBrush = ThemeService.Selection;
         area.SelectionForeground = null;
-        area.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#3A3A3D"));
-        area.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#3A3A3D")), 0);
+        area.TextView.CurrentLineBackground = ThemeService.CurrentLine;
+        area.TextView.CurrentLineBorder = new Pen(ThemeService.CurrentLine, 0);
+        Editor.LineNumbersForeground = ThemeService.LineNumbers;
+
+        // The syntax colours are part of the definition, so it is built again for the new colours.
+        Action rebuild = () => Editor.SyntaxHighlighting = SlangHighlighting.Definition;
+        AttachedToVisualTree += (_, _) => ThemeService.Changed += rebuild;
+        DetachedFromVisualTree += (_, _) => ThemeService.Changed -= rebuild;
 
         area.Caret.PositionChanged += (_, _) => PublishCaret();
         area.SelectionChanged += (_, _) => PublishSelection();
@@ -59,7 +67,7 @@ public partial class EditorView : UserControl
         Editor.Document = _tab.Document;
 
         // gutter: bookmarks first, then breakpoints, then the line numbers
-        Editor.TextArea.LeftMargins.Insert(0, new MarkerMargin(_tab.Bookmarks, Color.Parse("#1F88D9"), "Bookmark"));
+        Editor.TextArea.LeftMargins.Insert(0, new MarkerMargin(_tab.Bookmarks, Color.Parse(ThemeService.Current.Colors["accent"]), "Bookmark"));
         Editor.TextArea.LeftMargins.Insert(1, new MarkerMargin(_tab.Breakpoints, Color.Parse("#FF003B"), "Breakpoint"));
         _tab.SelectRequested += (start, length) =>
         {

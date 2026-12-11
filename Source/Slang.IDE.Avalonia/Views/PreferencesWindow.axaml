@@ -5,13 +5,19 @@
         Icon="avares://slangdev/Assets/slang_ide.ico"
         Width="520" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="{StaticResource SlangWindowBackgroundBrush}">
+        Background="{DynamicResource SlangWindowBackgroundBrush}">
     <StackPanel Margin="28,24,28,22" Spacing="14">
-        <TextBlock Text="Text editor" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SlangTextBrush}" />
+        <TextBlock Text="Appearance" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource SlangTextBrush}" />
+        <Grid ColumnDefinitions="110,*">
+            <TextBlock Text="Theme" VerticalAlignment="Center" Foreground="{DynamicResource SlangMutedTextBrush}" />
+            <ComboBox x:Name="ThemeBox" Grid.Column="1" HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <TextBlock Text="Text editor" Margin="0,8,0,0" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource SlangTextBrush}" />
         <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
-            <TextBlock Grid.Row="0" Text="Font" VerticalAlignment="Center" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <TextBlock Grid.Row="0" Text="Font" VerticalAlignment="Center" Foreground="{DynamicResource SlangMutedTextBrush}" />
             <ComboBox x:Name="FontBox" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" />
-            <TextBlock Grid.Row="1" Text="Size (pt)" VerticalAlignment="Center" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <TextBlock Grid.Row="1" Text="Size (pt)" VerticalAlignment="Center" Foreground="{DynamicResource SlangMutedTextBrush}" />
             <NumericUpDown x:Name="SizeBox" Grid.Row="1" Grid.Column="1" Minimum="6" Maximum="72" Increment="1"
                            FormatString="0" HorizontalAlignment="Left" Width="140" />
             <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="20">
@@ -19,14 +25,14 @@
                 <CheckBox x:Name="ItalicBox" Content="Italic" />
             </StackPanel>
         </Grid>
-        <Border Background="#1E1E1E" CornerRadius="8" Padding="14,10">
-            <TextBlock x:Name="Preview" Text="fn main() { printer(42); }" Foreground="#CCCCCC" />
+        <Border Background="{DynamicResource SlangEditorBackgroundBrush}" BorderBrush="{DynamicResource SlangBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10">
+            <TextBlock x:Name="Preview" Text="fn main() { printer(42); }" Foreground="{DynamicResource SlangTextBrush}" />
         </Border>
 
         <TextBlock Text="Slang language" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"
-                   Foreground="{StaticResource SlangTextBrush}" />
+                   Foreground="{DynamicResource SlangTextBrush}" />
         <StackPanel Spacing="6">
-            <TextBlock Text="Slang middleware (smc) path" Foreground="{StaticResource SlangMutedTextBrush}" />
+            <TextBlock Text="Slang middleware (smc) path" Foreground="{DynamicResource SlangMutedTextBrush}" />
             <TextBox x:Name="MiddlewareBox" PlaceholderText="Empty: look next to the IDE" CornerRadius="8" Padding="12,10" />
         </StackPanel>
 

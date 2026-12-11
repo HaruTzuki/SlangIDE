@@ -3,29 +3,31 @@ using System.Text;
 using System.Xml;
 using AvaloniaEdit.Highlighting;
 using AvaloniaEdit.Highlighting.Xshd;
+using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Core.Language;
+using Slang.IDE.Core.Themes;
 
 namespace Slang.IDE.Avalonia.Editor;
 
-/// <summary>Syntax colours of the Slang editor (same palette as the WinForms Scintilla editor).</summary>
+/// <summary>Syntax colours of the Slang editor, taken from the theme.</summary>
 public static class SlangHighlighting
 {
-    private static IHighlightingDefinition? _definition;
+    /// <summary>The definition with the colours of the theme in use; built again when the theme changes.</summary>
+    public static IHighlightingDefinition Definition => Load(ThemeService.Current);
 
-    public static IHighlightingDefinition Definition => _definition ??= Load();
-
-    private static IHighlightingDefinition Load()
+    private static IHighlightingDefinition Load(ThemePalette palette)
     {
+        var c = palette.Colors;
         var xshd = new StringBuilder();
-        xshd.Append("""
+        xshd.Append($$"""
             <SyntaxDefinition name="Slang" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-              <Color name="Comment" foreground="#40BF57" />
-              <Color name="String" foreground="#C16D3A" />
-              <Color name="Number" foreground="#B5CEA8" />
-              <Color name="Keyword" foreground="#48A8EE" />
-              <Color name="Function" foreground="#FFF5AC" />
-              <Color name="Identifier" foreground="#9CDCFE" />
-              <Color name="Operator" foreground="#E0E0E0" />
+              <Color name="Comment" foreground="{{c["syntaxComment"]}}" />
+              <Color name="String" foreground="{{c["syntaxString"]}}" />
+              <Color name="Number" foreground="{{c["syntaxNumber"]}}" />
+              <Color name="Keyword" foreground="{{c["syntaxKeyword"]}}" />
+              <Color name="Function" foreground="{{c["syntaxFunction"]}}" />
+              <Color name="Identifier" foreground="{{c["syntaxIdentifier"]}}" />
+              <Color name="Operator" foreground="{{c["syntaxOperator"]}}" />
               <RuleSet>
                 <Span color="Comment" begin="//" />
                 <Span color="Comment" multiline="true" begin="/\*" end="\*/" />

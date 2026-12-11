@@ -1,5 +1,6 @@
 #nullable enable
 using Newtonsoft.Json;
+using Slang.IDE.Core.Themes;
 
 namespace Slang.IDE.Core.Settings;
 
@@ -9,6 +10,9 @@ public sealed class UserSettings
     public const string DefaultFontFamily = "Cascadia Mono";
     public const int MinFontSize = 6;
     public const int MaxFontSize = 72;
+
+    /// <summary>"Light", "Dark" or "System" (follows the operating system).</summary>
+    public string Theme { get; set; } = ThemePalette.Light;
 
     public string EditorFontFamily { get; set; } = DefaultFontFamily;
 
@@ -69,6 +73,11 @@ public sealed class UserSettings
         if (string.IsNullOrWhiteSpace(EditorFontFamily))
         {
             EditorFontFamily = DefaultFontFamily;
+        }
+
+        if (Theme is not (ThemePalette.Light or ThemePalette.Dark or ThemePalette.System))
+        {
+            Theme = ThemePalette.Light;
         }
 
         EditorFontSize = Math.Clamp(EditorFontSize, MinFontSize, MaxFontSize);

@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="using:AvaloniaEdit"
+        xmlns:vm="using:Slang.IDE.Avalonia.ViewModels"
+        x:Class="Slang.IDE.Avalonia.Views.ThemeBuilderWindow"
+        Title="Theme builder"
+        Icon="avares://slangdev/Assets/slang_ide.ico"
+        Width="900" Height="720" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SlangWindowBackgroundBrush}">
+    <DockPanel Margin="24,20">
+        <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,14,0,0">
+            <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="12" IsVisible="False"
+                       Foreground="{DynamicResource SlangDangerBrush}" />
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                <Button Classes="ghost" Content="Import..." Click="OnImport" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="1" Classes="ghost" Content="Export..." Click="OnExport" Margin="8,0,0,0" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="3" Classes="ghost" Content="Cancel" Click="OnCancel" MinWidth="100" Margin="0,0,10,0" HorizontalContentAlignment="Center" />
+                <Button Grid.Column="4" Classes="primary" Content="Save" Click="OnSave" MinWidth="110" HorizontalContentAlignment="Center" />
+            </Grid>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,*">
+            <Grid Grid.ColumnSpan="3" ColumnDefinitions="Auto,*,Auto,200,Auto" Margin="0,0,0,12">
+                <TextBlock Text="Name" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource SlangMutedTextBrush}" />
+                <TextBox x:Name="NameBox" Grid.Column="1" Watermark="My theme" MaxLength="60" />
+                <TextBlock Grid.Column="2" Text="Start from" VerticalAlignment="Center" Margin="18,0,10,0" Foreground="{DynamicResource SlangMutedTextBrush}" />
+                <ComboBox x:Name="BaseBox" Grid.Column="3" HorizontalAlignment="Stretch" />
+                <CheckBox x:Name="DarkBox" Grid.Column="4" Content="Dark theme" Margin="18,0,0,0"
+                          ToolTip.Tip="Tells the standard controls (buttons, menus, text boxes) to be dark or light" />
+            </Grid>
+
+            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource SlangBorderBrush}"
+                    Background="{DynamicResource SlangPanelBackgroundBrush}">
+                <ScrollViewer>
+                    <ItemsControl x:Name="Rows" Margin="12,8">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThemeColorRow">
+                                <Grid ColumnDefinitions="*,36,100" Margin="0,3">
+                                    <TextBlock Text="{Binding Key}" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource SlangTextBrush}" />
+                                    <Button Grid.Column="1" Width="28" Height="24" Padding="0" Margin="0,0,6,0"
+                                            Background="{Binding Swatch}" BorderBrush="{DynamicResource SlangBorderBrush}" BorderThickness="1">
+                                        <Button.Flyout>
+                                            <Flyout>
+                                                <ColorView Color="{Binding Color, Mode=TwoWay}" IsAlphaEnabled="False" IsAlphaVisible="False"
+                                                           IsColorSpectrumVisible="True" IsColorPaletteVisible="False" />
+                                            </Flyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                    <TextBox Grid.Column="2" Text="{Binding Hex, Mode=TwoWay}" MaxLength="9" Padding="6,3" MinHeight="0"
+                                             FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace">
+                                        <TextBox.Styles>
+                                            <Style Selector="TextBox:focus">
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SlangAccentBrush}" />
+                                            </Style>
+                                        </TextBox.Styles>
+                                    </TextBox>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <DockPanel Grid.Row="1" Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="PREVIEW" FontSize="11" FontWeight="SemiBold" Margin="2,0,0,6"
+                           Foreground="{DynamicResource SlangMutedTextBrush}" />
+                <ScrollViewer DockPanel.Dock="Bottom" MaxHeight="150" Margin="0,10,0,0">
+                    <TextBlock x:Name="Warnings" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource SlangOrangeBrush}" />
+                </ScrollViewer>
+                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource SlangBorderBrush}" ClipToBounds="True">
+                    <ae:TextEditor x:Name="Sample" IsReadOnly="True" ShowLineNumbers="True" Padding="4,6"
+                                   Background="{DynamicResource SlangEditorBackgroundBrush}"
+                                   Foreground="{DynamicResource SlangTextBrush}" />
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

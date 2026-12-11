@@ -1,6 +1,8 @@
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Slang.IDE.Avalonia.Services;
+using Avalonia.VisualTree;
 using Slang.IDE.Avalonia.ViewModels;
 using Slang.IDE.Avalonia.Views;
 using Slang.IDE.Core.Settings;
@@ -94,5 +96,75 @@ public class ThemeTests
         }
 
         Assert.True(condition(), "the change was not picked up");
+    }
+
+    private static string NewThemeFolder()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "slang-ui-themes-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        ThemeService.UseFolder(folder);
+        return folder;
+    }
+
+    private static void Click(global::Avalonia.Controls.Window window, string content)
+    {
+        var button = window.GetVisualDescendants().OfType<global::Avalonia.Controls.Button>().First(b => b.Content as string == content);
+        button.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(global::Avalonia.Controls.Button.ClickEvent));
+    }
+
+    private static List<ThemeColorRow> RowsOf(ThemeBuilderWindow builder)
+        => (List<ThemeColorRow>)builder.FindControl<global::Avalonia.Controls.ItemsControl>("Rows")!.ItemsSource!;
+
+    [AvaloniaFact]
+    public void The_builder_shows_a_change_at_once_and_Cancel_puts_the_saved_theme_back()
+    {
+        NewThemeFolder();
+        ThemeService.Apply(new UserSettings { Theme = ThemePalette.Light });
+        var main = Open();
+        var builder = new ThemeBuilderWindow(null);
+        builder.Show();
+
+        RowsOf(builder).First(r => r.Key == "windowBackground").Hex = "#123456";
+        Assert.Equal("#123456", Hex(main.Background));
+
+        Click(builder, "Cancel");
+        Assert.Equal(ThemePalette.LightPalette.Colors["windowBackground"], Hex(main.Background));
+    }
+
+    [AvaloniaFact]
+    public void The_builder_saves_a_theme_file_that_can_be_chosen()
+    {
+        var folder = NewThemeFolder();
+        var builder = new ThemeBuilderWindow(ThemePalette.Dark);
+        builder.Show();
+        builder.FindControl<global::Avalonia.Controls.TextBox>("NameBox")!.Text = "Sea";
+        RowsOf(builder).First(r => r.Key == "accent").Hex = "#00AACC";
+
+        Click(builder, "Save");
+
+        var file = Path.Combine(folder, "Sea.yml");
+        Assert.True(File.Exists(file));
+        Assert.Equal("#00AACC", ThemeFile.Parse(File.ReadAllText(file), "x").Palette!.Colors["accent"]);
+        Assert.Contains("Sea", ThemeService.Names);
+    }
+
+    [AvaloniaFact]
+    public void The_builder_refuses_a_built_in_name_and_a_bad_colour()
+    {
+        var folder = NewThemeFolder();
+        var builder = new ThemeBuilderWindow(ThemePalette.Dark);
+        builder.Show();
+        var name = builder.FindControl<global::Avalonia.Controls.TextBox>("NameBox")!;
+        var message = builder.FindControl<global::Avalonia.Controls.TextBlock>("Message")!;
+
+        name.Text = "Dark";
+        Click(builder, "Save");
+        Assert.True(message.IsVisible);
+
+        name.Text = "Fine";
+        RowsOf(builder).First(r => r.Key == "text").Hex = "nope";
+        Click(builder, "Save");
+        Assert.Contains("red", message.Text);
+        Assert.Empty(Directory.GetFiles(folder, "*.yml").Where(f => !f.EndsWith("monokai.yml") && !f.EndsWith("tokyo-night.yml")));
     }
 }

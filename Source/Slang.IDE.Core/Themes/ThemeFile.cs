@@ -124,6 +124,56 @@ public static class ThemeFile
         return new ThemeLoad(new ThemePalette(name, dark, colors), problems);
     }
 
+    /// <summary>Why this name cannot be a theme name, or null. The built-in themes cannot be replaced.</summary>
+    public static string? ValidateName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "Enter a name for the theme.";
+        }
+
+        if (name != name.Trim() || name.Length > 60 || name.Any(c => c == '"' || char.IsControl(c)))
+        {
+            return "The name can have up to 60 characters, with no quotes, no line breaks and no space at the start or end.";
+        }
+
+        return name.Equals(ThemePalette.Light, StringComparison.OrdinalIgnoreCase)
+               || name.Equals(ThemePalette.Dark, StringComparison.OrdinalIgnoreCase)
+               || name.Equals(ThemePalette.System, StringComparison.OrdinalIgnoreCase)
+            ? $"\"{name}\" is a built-in theme; choose another name."
+            : null;
+    }
+
+    /// <summary>The file name for a theme: the name with everything that is not allowed in a file name replaced by '-'.</summary>
+    public static string FileNameFor(string name)
+    {
+        var bad = Path.GetInvalidFileNameChars().Concat(new[] { '<', '>', ':', '"', '|', '?', '*', '/', '\\' }).ToHashSet();
+        return new string(name.Select(c => bad.Contains(c) ? '-' : c).ToArray()).Trim(' ', '.') + ".yml";
+    }
+
+    /// <summary>The text of a theme file with every colour in it. <see cref="Parse"/> reads it back to the same colours.</summary>
+    public static string Write(ThemePalette palette)
+    {
+        var text = new System.Text.StringBuilder();
+        text.AppendLine($"name: \"{palette.Name}\"");
+        text.AppendLine($"base: {(palette.IsDark ? "dark" : "light")}");
+        text.AppendLine();
+        text.AppendLine("colors:");
+        foreach (var (key, value) in palette.Colors.Where(c => !c.Key.StartsWith("syntax", StringComparison.Ordinal)))
+        {
+            text.AppendLine($"  {key}: \"{value}\"");
+        }
+
+        text.AppendLine();
+        text.AppendLine("syntax:");
+        foreach (var (key, value) in palette.Colors.Where(c => c.Key.StartsWith("syntax", StringComparison.Ordinal)))
+        {
+            text.AppendLine($"  {char.ToLowerInvariant(key[6])}{key[7..]}: \"{value}\"");
+        }
+
+        return text.ToString();
+    }
+
     // "window" means "windowBackground"; case does not matter.
     private static string? Resolve(IEnumerable<string> known, string key)
     {

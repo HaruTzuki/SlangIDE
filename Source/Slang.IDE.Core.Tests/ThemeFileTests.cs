@@ -128,3 +128,49 @@ public class ThemeFileTests : IDisposable
         }
     }
 }
+
+public class ThemeWriteTests
+{
+    [Theory]
+    [InlineData("Light")]
+    [InlineData("dark")]
+    [InlineData("")]
+    [InlineData("  x")]
+    [InlineData("a\"b")]
+    public void Names_that_cannot_be_used_are_refused(string name) => Assert.NotNull(ThemeFile.ValidateName(name));
+
+    [Fact]
+    public void A_normal_name_is_fine() => Assert.Null(ThemeFile.ValidateName("Tokyo Night 2"));
+
+    [Theory]
+    [InlineData("Tokyo Night", "Tokyo Night.yml")]
+    [InlineData("a/b:c", "a-b-c.yml")]
+    public void File_names_are_safe(string name, string expected) => Assert.Equal(expected, ThemeFile.FileNameFor(name));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_written_theme_reads_back_to_the_same_colours(bool dark)
+    {
+        var colors = new Dictionary<string, string>(ThemePalette.BuiltIn(dark).Colors) { ["accent"] = "#123456", ["syntaxKeyword"] = "#ABCDEF" };
+        var load = ThemeFile.Parse(ThemeFile.Write(new ThemePalette("My \"own\"".Replace("\"", ""), dark, colors)), "f");
+
+        Assert.Empty(load.Problems);
+        Assert.Equal(dark, load.Palette!.IsDark);
+        Assert.Equal(colors, load.Palette.Colors);
+    }
+
+    [Fact]
+    public void The_built_in_themes_have_no_warnings()
+    {
+        Assert.Empty(ThemeCheck.Warnings(ThemePalette.LightPalette.Colors));
+        Assert.Empty(ThemeCheck.Warnings(ThemePalette.DarkPalette.Colors));
+    }
+
+    [Fact]
+    public void Grey_text_on_grey_is_warned_about()
+    {
+        var colors = new Dictionary<string, string>(ThemePalette.DarkPalette.Colors) { ["text"] = "#444444" };
+        Assert.Contains(ThemeCheck.Warnings(colors), w => w.StartsWith("text on windowBackground"));
+    }
+}

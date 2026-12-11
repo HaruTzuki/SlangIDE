@@ -28,6 +28,8 @@ public static class ThemeService
     private static string _choice = ThemePalette.Light;
     private static bool _watching;
     private static IReadOnlyDictionary<string, ThemePalette> _custom = new Dictionary<string, ThemePalette>();
+    private static ThemePalette? _preview;
+    private static string _folder = ThemeCatalog.DefaultFolder;
     private static FileSystemWatcher? _watcher;
     private static Timer? _debounce;
 
@@ -47,6 +49,7 @@ public static class ThemeService
     /// </summary>
     public static void UseFolder(string folder)
     {
+        _folder = folder;
         ThemeCatalog.CreateWithSamples(folder);
         _watcher?.Dispose();
         Reload(folder);
@@ -61,6 +64,33 @@ public static class ThemeService
         _watcher.Renamed += Changed;
     }
 
+    /// <summary>The folder of the theme files.</summary>
+    public static string Folder => _folder;
+
+    /// <summary>Reads the theme files now (after the app itself wrote one).</summary>
+    public static void Refresh() => Reload(_folder);
+
+    /// <summary>Shows a theme that is not saved (the theme builder). <see cref="Apply(UserSettings)"/> or <see cref="EndPreview"/> ends it.</summary>
+    public static void Preview(ThemePalette palette)
+    {
+        if (Application.Current is not { } app)
+        {
+            return;
+        }
+
+        _preview = palette;
+        app.RequestedThemeVariant = palette.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        ApplyPalette(app);
+    }
+
+    public static void EndPreview()
+    {
+        if (_preview is not null && Application.Current is { } app)
+        {
+            Apply(app, _choice);
+        }
+    }
+
     private static void Reload(string folder)
     {
         var result = ThemeCatalog.Load(folder);
@@ -69,7 +99,7 @@ public static class ThemeService
         ThemesReloaded?.Invoke();
 
         // The theme in use may be one of these files: show its new colours (or go back to Light when it is gone).
-        if (Application.Current is { } app && _choice is not (ThemePalette.Light or ThemePalette.Dark or ThemePalette.System))
+        if (Application.Current is { } app && _preview is null && _choice is not (ThemePalette.Light or ThemePalette.Dark or ThemePalette.System))
         {
             Apply(app, _choice);
         }
@@ -85,6 +115,7 @@ public static class ThemeService
 
     private static void Apply(Application app, string choice)
     {
+        _preview = null;
         _choice = choice;
         app.RequestedThemeVariant = ThemeOf(_choice) switch
         {
@@ -104,11 +135,20 @@ public static class ThemeService
         ApplyPalette(app);
     }
 
+    /// <summary>A built-in or custom theme by name, or null.</summary>
+    public static ThemePalette? Find(string name)
+        => name switch
+        {
+            ThemePalette.Light => ThemePalette.LightPalette,
+            ThemePalette.Dark => ThemePalette.DarkPalette,
+            _ => ThemeOf(name),
+        };
+
     private static ThemePalette? ThemeOf(string name) => _custom.TryGetValue(name, out var palette) ? palette : null;
 
     private static void ApplyPalette(Application app)
     {
-        Current = ThemeOf(_choice) ?? ThemePalette.BuiltIn(app.ActualThemeVariant == ThemeVariant.Dark);
+        Current = _preview ?? ThemeOf(_choice) ?? ThemePalette.BuiltIn(app.ActualThemeVariant == ThemeVariant.Dark);
 
         foreach (var (name, hex) in Current.Colors)
         {

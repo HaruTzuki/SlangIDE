@@ -8,10 +8,12 @@
         Background="{DynamicResource SlangWindowBackgroundBrush}">
     <StackPanel Margin="28,24,28,22" Spacing="14">
         <TextBlock Text="Appearance" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource SlangTextBrush}" />
-        <Grid ColumnDefinitions="110,*,Auto">
+        <Grid ColumnDefinitions="110,*,Auto,Auto">
             <TextBlock Text="Theme" VerticalAlignment="Center" Foreground="{DynamicResource SlangMutedTextBrush}" />
             <ComboBox x:Name="ThemeBox" Grid.Column="1" HorizontalAlignment="Stretch" />
-            <Button Grid.Column="2" Classes="ghost" Content="Open themes folder" Margin="8,0,0,0" Click="OnOpenThemes"
+            <Button Grid.Column="2" Classes="ghost" Content="Theme builder..." Margin="8,0,0,0" Click="OnThemeBuilder"
+                    HorizontalAlignment="Right" HorizontalContentAlignment="Center" />
+            <Button Grid.Column="3" Classes="ghost" Content="Open themes folder" Margin="8,0,0,0" Click="OnOpenThemes"
                     HorizontalAlignment="Right" HorizontalContentAlignment="Center" />
         </Grid>
         <TextBlock x:Name="ThemeProblems" IsVisible="False" TextWrapping="Wrap" FontSize="12"

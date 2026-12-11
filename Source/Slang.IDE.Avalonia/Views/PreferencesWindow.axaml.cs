@@ -61,6 +61,17 @@ public partial class PreferencesWindow : Window
         ThemeProblems.IsVisible = ThemeService.Problems.Count > 0;
     }
 
+    private async void OnThemeBuilder(object? sender, RoutedEventArgs e)
+    {
+        var saved = await new ThemeBuilderWindow(ThemeBox.SelectedItem as string).ShowDialog<string?>(this);
+        if (saved is not null)
+        {
+            // The builder wrote a file: choosing it here applies it and saves it with the other preferences.
+            FillThemes();
+            ThemeBox.SelectedItem = saved;
+        }
+    }
+
     private void OnOpenThemes(object? sender, RoutedEventArgs e) => ShellService.RevealInFileManager(AppInfo.ThemesFolder);
 
     private void Load(UserSettings s)

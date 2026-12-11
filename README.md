@@ -44,6 +44,8 @@ syntax:                 # comment, string, number, keyword, function, identifier
 
 Colour names in `colors:` (all `#RRGGBB`, `#RGB` works too): `windowBackground`, `sidebarBackground`, `panelBackground`, `cardBackground`, `cardHover`, `border`, `editorBackground`, `accent`, `accentHover`, `orange`, `text`, `mutedText`, `danger`, `dangerBackground`, `hover`, `caret`, `selection`, `currentLine`, `lineNumbers`, `outputBackground`, `outputText`, `success`.
 
+**Theme builder:** Preferences > *Theme builder...* lets you change the colours with a colour picker and see them at once in the whole IDE. Start from any theme, give it a name and press Save: it writes the `.yml` file above into the themes folder. *Export* and *Import* share a single file. You get a warning (it never blocks) when a text colour is hard to read on its background.
+
 A wrong line or colour is skipped and shown in red in Preferences; the rest of the file is still used.
 
 ## Future Features

@@ -20,7 +20,7 @@
              The system buttons (minimise, maximise, close) are drawn by the system on the right (Windows, Linux) or the left (macOS). -->
         <Border x:Name="TitleBar" DockPanel.Dock="Top" Height="38" Background="{DynamicResource SlangSidebarBackgroundBrush}"
                 PointerPressed="OnTitleBarPressed">
-            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
                 <Panel x:Name="LeftSystemButtons" Width="0" />
                 <Image Grid.Column="1" Source="avares://slangdev/Assets/slang_ide.ico" Width="18" Height="18" Margin="12,0,8,0" />
                 <Menu x:Name="MainMenu" Grid.Column="2" VerticalAlignment="Center">
@@ -91,7 +91,15 @@
                 <TextBlock Grid.Column="3" Text="{Binding ProjectName, StringFormat='{}{0} - Slang IDE'}" HorizontalAlignment="Center"
                            VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource SlangMutedTextBrush}"
                            TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Margin="12,0" />
-                <Panel x:Name="RightSystemButtons" Grid.Column="4" Width="140" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <Button Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="Run without Debugging (F5)">
+                        <Image Source="avares://slangdev/Assets/Icons/run.png" Width="20" Height="20" />
+                    </Button>
+                    <Button Classes="tool" Command="{Binding StopCommand}" ToolTip.Tip="Stop (Shift+F5)">
+                        <TextBlock Text="■" FontSize="16" Foreground="{DynamicResource SlangDangerBrush}" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+                <Panel x:Name="RightSystemButtons" Grid.Column="5" Width="140" />
             </Grid>
         </Border>
 
@@ -108,40 +116,6 @@
                     <TextBlock Foreground="White" Text="{Binding Position, StringFormat='Pos: {0}'}" />
                 </StackPanel>
             </Grid>
-        </Border>
-
-        <!-- Toolbar -->
-        <Border DockPanel.Dock="Top" Background="{DynamicResource SlangSidebarBackgroundBrush}"
-                BorderBrush="{DynamicResource SlangBorderBrush}" BorderThickness="0,0,0,1" Padding="8,4">
-            <StackPanel Orientation="Horizontal">
-                <Button Classes="tool" Command="{Binding UndoCommand}" ToolTip.Tip="Undo (Ctrl+Z)">
-                    <Image Source="avares://slangdev/Assets/Icons/undo.png" Width="22" Height="22" />
-                </Button>
-                <Button Classes="tool" Command="{Binding RedoCommand}" ToolTip.Tip="Redo (Ctrl+Y)">
-                    <Image Source="avares://slangdev/Assets/Icons/redo.png" Width="22" Height="22" />
-                </Button>
-                <Border Width="1" Margin="8,4" Background="{DynamicResource SlangBorderBrush}" />
-                <Button Classes="tool" Command="{Binding SaveCommand}" ToolTip.Tip="Save (Ctrl+S)">
-                    <Image Source="avares://slangdev/Assets/Icons/save.png" Width="22" Height="22" />
-                </Button>
-                <Button Classes="tool" Command="{Binding SaveAllCommand}" ToolTip.Tip="Save All (Ctrl+Shift+S)">
-                    <Image Source="avares://slangdev/Assets/Icons/save_all.png" Width="22" Height="22" />
-                </Button>
-                <Border Width="1" Margin="8,4" Background="{DynamicResource SlangBorderBrush}" />
-                <Button Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="Run without Debugging (F5)">
-                    <Image Source="avares://slangdev/Assets/Icons/run.png" Width="22" Height="22" />
-                </Button>
-                <Button Classes="tool" Command="{Binding StopCommand}" ToolTip.Tip="Stop (Shift+F5)">
-                    <TextBlock Text="■" FontSize="18" Foreground="{DynamicResource SlangDangerBrush}" VerticalAlignment="Center" />
-                </Button>
-                <Border Width="1" Margin="8,4" Background="{DynamicResource SlangBorderBrush}" />
-                <Button Classes="tool" Command="{Binding ToggleBookmarkCommand}" ToolTip.Tip="Toggle Bookmark (Ctrl+K)">
-                    <Image Source="avares://slangdev/Assets/Icons/bookmark_insert.png" Width="22" Height="22" />
-                </Button>
-                <Button Classes="tool" Command="{Binding RemoveAllBookmarksCommand}" ToolTip.Tip="Delete all Bookmarks from all files">
-                    <Image Source="avares://slangdev/Assets/Icons/bookmark_delete_all.png" Width="22" Height="22" />
-                </Button>
-            </StackPanel>
         </Border>
 
         <!-- Activity bar: one button for each side/tool panel; the lit one is open -->

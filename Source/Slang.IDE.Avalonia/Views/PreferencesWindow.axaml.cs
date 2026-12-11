@@ -21,15 +21,47 @@ public partial class PreferencesWindow : Window
             fonts.Insert(0, current.EditorFontFamily);
         }
 
-        ThemeBox.ItemsSource = new[] { ThemePalette.Light, ThemePalette.Dark, ThemePalette.System };
+        FillThemes();
         FontBox.ItemsSource = fonts;
         Load(current);
+
+        // The theme shows at once while the window is open; Cancel (or closing it) puts the saved one back.
+        ThemeBox.SelectionChanged += (_, _) =>
+        {
+            if (ThemeBox.SelectedItem is string)
+            {
+                ThemeService.Apply(Read());
+            }
+        };
+        ThemeService.ThemesReloaded += FillThemes;
+        Closed += (_, _) =>
+        {
+            ThemeService.ThemesReloaded -= FillThemes;
+            if (!_saved)
+            {
+                ThemeService.Apply(SettingsStore.Current);
+            }
+        };
 
         FontBox.SelectionChanged += (_, _) => UpdatePreview();
         SizeBox.ValueChanged += (_, _) => UpdatePreview();
         BoldBox.IsCheckedChanged += (_, _) => UpdatePreview();
         ItalicBox.IsCheckedChanged += (_, _) => UpdatePreview();
     }
+
+    private bool _saved;
+
+    // Also called when a theme file changed while this window is open.
+    private void FillThemes()
+    {
+        var selected = ThemeBox.SelectedItem as string ?? SettingsStore.Current.Theme;
+        ThemeBox.ItemsSource = ThemeService.Names;
+        ThemeBox.SelectedItem = ThemeService.Names.FirstOrDefault(n => n == selected) ?? ThemePalette.Light;
+        ThemeProblems.Text = string.Join("\n", ThemeService.Problems);
+        ThemeProblems.IsVisible = ThemeService.Problems.Count > 0;
+    }
+
+    private void OnOpenThemes(object? sender, RoutedEventArgs e) => ShellService.RevealInFileManager(AppInfo.ThemesFolder);
 
     private void Load(UserSettings s)
     {
@@ -72,6 +104,7 @@ public partial class PreferencesWindow : Window
         try
         {
             SettingsStore.Update(Read());
+            _saved = true;
             Close(true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

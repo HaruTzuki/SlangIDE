@@ -58,9 +58,9 @@ public class ThemePaletteTests
     [Theory]
     [InlineData("Dark", "Dark")]
     [InlineData("System", "System")]
-    [InlineData("Neon", "Light")]
+    [InlineData("Neon", "Neon")]
     [InlineData("", "Light")]
-    public void An_unknown_theme_name_falls_back_to_Light(string saved, string expected)
+    public void A_theme_name_is_kept_and_an_empty_one_becomes_Light(string saved, string expected)
     {
         var settings = new UserSettings { Theme = saved };
         settings.Normalize();

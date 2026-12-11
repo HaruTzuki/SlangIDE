@@ -1,38 +1,9 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Styles.Resources>
-        <!-- Colours taken from the WinForms IDE, refined for the new UI -->
-        <Color x:Key="SlangWindowBackground">#1B1B1D</Color>
-        <Color x:Key="SlangSidebarBackground">#141416</Color>
-        <Color x:Key="SlangPanelBackground">#252526</Color>
-        <Color x:Key="SlangCardBackground">#242426</Color>
-        <Color x:Key="SlangCardHover">#2E2E31</Color>
-        <Color x:Key="SlangBorder">#34343A</Color>
-        <Color x:Key="SlangEditorBackground">#313131</Color>
-        <Color x:Key="SlangAccent">#1F88D9</Color>
-        <Color x:Key="SlangAccentHover">#3A9BE8</Color>
-        <Color x:Key="SlangOrange">#F2A22C</Color>
-        <Color x:Key="SlangText">#F5F5F5</Color>
-        <Color x:Key="SlangMutedText">#9A9AA3</Color>
-        <Color x:Key="SlangDanger">#E5645F</Color>
-        <SolidColorBrush x:Key="SlangWindowBackgroundBrush" Color="{StaticResource SlangWindowBackground}" />
-        <SolidColorBrush x:Key="SlangSidebarBackgroundBrush" Color="{StaticResource SlangSidebarBackground}" />
-        <SolidColorBrush x:Key="SlangPanelBackgroundBrush" Color="{StaticResource SlangPanelBackground}" />
-        <SolidColorBrush x:Key="SlangCardBackgroundBrush" Color="{StaticResource SlangCardBackground}" />
-        <SolidColorBrush x:Key="SlangCardHoverBrush" Color="{StaticResource SlangCardHover}" />
-        <SolidColorBrush x:Key="SlangBorderBrush" Color="{StaticResource SlangBorder}" />
-        <SolidColorBrush x:Key="SlangEditorBackgroundBrush" Color="{StaticResource SlangEditorBackground}" />
-        <SolidColorBrush x:Key="SlangAccentBrush" Color="{StaticResource SlangAccent}" />
-        <SolidColorBrush x:Key="SlangAccentHoverBrush" Color="{StaticResource SlangAccentHover}" />
-        <SolidColorBrush x:Key="SlangOrangeBrush" Color="{StaticResource SlangOrange}" />
-        <SolidColorBrush x:Key="SlangTextBrush" Color="{StaticResource SlangText}" />
-        <SolidColorBrush x:Key="SlangMutedTextBrush" Color="{StaticResource SlangMutedText}" />
-        <SolidColorBrush x:Key="SlangDangerBrush" Color="{StaticResource SlangDanger}" />
-    </Styles.Resources>
 
     <!-- Primary action button -->
     <Style Selector="Button.primary">
-        <Setter Property="Background" Value="{StaticResource SlangAccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangAccentBrush}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Padding" Value="16,11" />
@@ -41,15 +12,15 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SlangAccentHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangAccentHoverBrush}" />
         <Setter Property="Foreground" Value="White" />
     </Style>
 
     <!-- Secondary / ghost button -->
     <Style Selector="Button.ghost">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource SlangBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SlangBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="16,11" />
         <Setter Property="CornerRadius" Value="8" />
@@ -57,9 +28,9 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
     </Style>
     <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SlangCardHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource SlangBorderBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangCardHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SlangBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangTextBrush}" />
     </Style>
     <Style Selector="Button.ghost:disabled">
         <Setter Property="Opacity" Value="0.5" />
@@ -68,7 +39,7 @@
     <!-- Small icon button (pin, remove) -->
     <Style Selector="Button.icon">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangMutedTextBrush}" />
         <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="0" />
@@ -77,17 +48,17 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="#3A3A40" />
-        <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangTextBrush}" />
     </Style>
     <Style Selector="Button.icon.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Foreground" Value="{StaticResource SlangDangerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangDangerBrush}" />
     </Style>
 
     <!-- Recent project card -->
     <Style Selector="Button.card">
-        <Setter Property="Background" Value="{StaticResource SlangCardBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource SlangBorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangCardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SlangBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="0" />
@@ -95,19 +66,19 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SlangCardHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource SlangAccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangCardHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SlangAccentBrush}" />
     </Style>
 
     <!-- Hyperlink-looking button -->
     <Style Selector="Button.link">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource SlangAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangAccentHoverBrush}" />
         <Setter Property="Padding" Value="6,2" />
     </Style>
     <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangTextBrush}" />
     </Style>
 
     <!-- Toolbar button -->
@@ -118,7 +89,7 @@
         <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="#3A3A40" />
+        <Setter Property="Background" Value="{DynamicResource SlangHoverBrush}" />
     </Style>
     <Style Selector="Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
@@ -128,24 +99,24 @@
     </Style>
 
     <Style Selector="TextBlock.muted">
-        <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangMutedTextBrush}" />
     </Style>
     <!-- Tabs of the bottom tool panel -->
     <Style Selector="Button.toolTab">
         <Setter Property="Padding" Value="12,5" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{StaticResource SlangMutedTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangMutedTextBrush}" />
         <Setter Property="CornerRadius" Value="6" />
     </Style>
     <Style Selector="Button.toolTab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SlangCardBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangCardBackgroundBrush}" />
     </Style>
     <Style Selector="Button.toolTab.active /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SlangCardHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SlangCardHoverBrush}" />
     </Style>
     <Style Selector="Button.toolTab.active">
-        <Setter Property="Foreground" Value="{StaticResource SlangTextBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource SlangTextBrush}" />
     </Style>
     <!-- Toggle buttons of the find bar -->
     <Style Selector="ToggleButton.findOption">

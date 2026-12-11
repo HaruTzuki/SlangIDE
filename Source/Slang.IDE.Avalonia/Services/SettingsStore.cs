@@ -19,5 +19,6 @@ public static class SettingsStore
         settings.Save(AppInfo.SettingsPath);
         Current = settings;
         EditorSettings.Apply(Current);
+        ThemeService.Apply(Current);
     }
 }

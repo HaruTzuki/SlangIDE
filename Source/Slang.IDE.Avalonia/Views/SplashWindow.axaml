@@ -18,14 +18,7 @@
         </Transitions>
     </Window.Transitions>
 
-    <Border CornerRadius="0" BorderBrush="{StaticResource SlangBorderBrush}" BorderThickness="1">
-        <Border.Background>
-            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                <GradientStop Color="#1B1B1D" Offset="0" />
-                <GradientStop Color="#202127" Offset="0.6" />
-                <GradientStop Color="#2A2216" Offset="1" />
-            </LinearGradientBrush>
-        </Border.Background>
+    <Border CornerRadius="0" Background="{DynamicResource SlangWindowBackgroundBrush}" BorderBrush="{DynamicResource SlangBorderBrush}" BorderThickness="1">
 
         <Grid RowDefinitions="*,Auto,Auto" Margin="40,36,40,28">
             <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="18">
@@ -33,13 +26,13 @@
                     <Image Source="avares://slangdev/Assets/logo.png" Stretch="Uniform" />
                 </Border>
                 <TextBlock Text="Slang IDE" FontSize="30" FontWeight="SemiBold"
-                           HorizontalAlignment="Center" Foreground="{StaticResource SlangTextBrush}" />
+                           HorizontalAlignment="Center" Foreground="{DynamicResource SlangTextBrush}" />
                 <TextBlock Text="{Binding Version, StringFormat='ALPHA {0}'}" Classes="muted"
                            HorizontalAlignment="Center" />
             </StackPanel>
 
             <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="3" Margin="0,0,0,12"
-                         Foreground="{StaticResource SlangOrangeBrush}" Background="#2C2C30" />
+                         Foreground="{DynamicResource SlangOrangeBrush}" Background="{DynamicResource SlangBorderBrush}" />
             <TextBlock Grid.Row="2" Text="{Binding Status}" Classes="muted" FontSize="12" />
         </Grid>
     </Border>

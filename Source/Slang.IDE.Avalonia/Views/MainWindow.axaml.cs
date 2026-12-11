@@ -18,6 +18,13 @@ public partial class MainWindow : Window
         Closing += OnClosing;
         Closed += (_, _) => (DataContext as MainWindowViewModel)?.StopRunning();
 
+        // The system draws its window buttons over the title bar: on the right on Windows and Linux, on the left on macOS.
+        if (OperatingSystem.IsMacOS())
+        {
+            LeftSystemButtons.Width = 78;
+            RightSystemButtons.Width = 0;
+        }
+
         RecentMenu.SubmenuOpened += (_, _) => FillRecentMenu();
 
         DataContextChanged += (_, _) =>
@@ -38,6 +45,34 @@ public partial class MainWindow : Window
     }
 
     private bool _closeConfirmed;
+
+    // A maximised window reaches over the screen edge by a few pixels: keep the content inside.
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == OffScreenMarginProperty)
+        {
+            Padding = OffScreenMargin;
+        }
+    }
+
+    // Empty space in the title bar: drag moves the window, double click maximises or restores it.
+    private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (e.ClickCount == 2)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+        else
+        {
+            BeginMoveDrag(e);
+        }
+    }
 
     /// <summary>
     /// Window level shortcuts. A MenuItem hot key does not work while its sub menu was never opened, so the keys

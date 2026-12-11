@@ -1,5 +1,8 @@
+using System.Windows.Input;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Slang.IDE.Core.Layout;
 using Slang.IDE.Avalonia.Services;
 using Slang.IDE.Avalonia.ViewModels;
@@ -29,11 +32,83 @@ public partial class MainWindow : Window
                 vm.AttachExplorer(new WindowDialogService(this));
                 FillRecentMenu();
                 ApplyLayout(vm);
+                BindShortcuts(vm);
             }
         };
     }
 
     private bool _closeConfirmed;
+
+    /// <summary>
+    /// Window level shortcuts. A MenuItem hot key does not work while its sub menu was never opened, so the keys
+    /// are bound here once and shown in the menu from the same table. Ctrl on Windows and Linux, Cmd on macOS.
+    /// The editor handles the edit keys itself (Undo, Cut, ...): those are only shown in the menu.
+    /// </summary>
+    internal static IReadOnlyList<(ICommand Command, Key Key, KeyModifiers Modifiers, bool Bind)> ShortcutTable(MainWindowViewModel vm, KeyModifiers cmd)
+    {
+        const KeyModifiers none = KeyModifiers.None;
+        const KeyModifiers shift = KeyModifiers.Shift;
+        return new (ICommand, Key, KeyModifiers, bool)[]
+        {
+            (vm.NewProjectCommand, Key.N, cmd | shift, true),
+            (vm.OpenProjectCommand, Key.O, cmd | shift, true),
+            (vm.SaveCommand, Key.S, cmd, true),
+            (vm.SaveAllCommand, Key.S, cmd | shift, true),
+            (vm.QuickFindCommand, Key.F, cmd, true),
+            (vm.AdvancedFindCommand, Key.F, cmd | shift, true),
+            (vm.GoToLineCommand, Key.G, cmd, true),
+            (vm.ToggleBookmarkCommand, Key.K, cmd, true),
+            (vm.NextBookmarkCommand, Key.F2, none, true),
+            (vm.PreviousBookmarkCommand, Key.F2, shift, true),
+            (vm.RemoveAllBookmarksCommand, Key.D, cmd, true),
+            (vm.ToggleBreakpointCommand, Key.F9, none, true),
+            (vm.RunCommand, Key.F5, none, true),
+            (vm.StopCommand, Key.F5, shift, true),
+            (vm.UndoCommand, Key.Z, cmd, false),
+            (vm.RedoCommand, Key.Y, cmd, false),
+            (vm.CutCommand, Key.X, cmd, false),
+            (vm.CopyCommand, Key.C, cmd, false),
+            (vm.PasteCommand, Key.V, cmd, false),
+            (vm.SelectAllCommand, Key.A, cmd, false),
+        };
+    }
+
+    private void BindShortcuts(MainWindowViewModel vm)
+    {
+        var cmd = Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+        var table = ShortcutTable(vm, cmd);
+
+        KeyBindings.Clear();
+        foreach (var (command, key, modifiers, bind) in table.Where(t => t.Bind))
+        {
+            KeyBindings.Add(new KeyBinding { Command = command, Gesture = new KeyGesture(key, modifiers) });
+        }
+
+        // The menu items get their command from a binding that is set after this event: show the keys once it is.
+        Dispatcher.UIThread.Post(() =>
+        {
+            foreach (var item in AllMenuItems(MainMenu))
+            {
+                var entry = table.FirstOrDefault(t => ReferenceEquals(t.Command, item.Command));
+                if (entry.Command is not null)
+                {
+                    item.InputGesture = new KeyGesture(entry.Key, entry.Modifiers);
+                }
+            }
+        }, DispatcherPriority.Loaded);
+    }
+
+    private static IEnumerable<MenuItem> AllMenuItems(ItemsControl parent)
+    {
+        foreach (var item in parent.Items.OfType<MenuItem>())
+        {
+            yield return item;
+            foreach (var child in AllMenuItems(item))
+            {
+                yield return child;
+            }
+        }
+    }
 
     private void ApplyLayout(MainWindowViewModel vm)
     {

@@ -22,6 +22,8 @@ jobs:
         run: dotnet build Source/IDE.sln -c Release
       - name: Test
         run: dotnet test Source/Slang.IDE.Core.Tests -c Release
+      - name: Test the window (shortcuts)
+        run: dotnet test Source/Slang.IDE.Avalonia.Tests -c Release
 
   package:
     name: Package ${{ matrix.rid }}

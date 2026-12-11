@@ -18,5 +18,8 @@ public static class AppInfo
     public static string CrashFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlangIDE", "crash");
 
+    /// <summary>The theme files (.yml) of the user.</summary>
+    public static string ThemesFolder => Slang.IDE.Core.Themes.ThemeCatalog.DefaultFolder;
+
     public static string Title => $"Slang IDE | ALPHA {Version}";
 }

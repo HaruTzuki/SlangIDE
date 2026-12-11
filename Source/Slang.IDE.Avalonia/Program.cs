@@ -13,6 +13,14 @@ internal static class Program
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlangIDE", "cache"));
 
         Services.SettingsStore.Load();
+        try
+        {
+            Services.ThemeService.UseFolder(AppInfo.ThemesFolder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // No theme files, only the built-in themes.
+        }
 
         // No separate crash reporter: write the error to a file the user can attach to an issue.
         AppDomain.CurrentDomain.UnhandledException += (_, e) => LogCrash(e.ExceptionObject as Exception);

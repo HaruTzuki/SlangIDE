@@ -53,4 +53,46 @@ public class ThemeTests
         Assert.Equal(global::Avalonia.Styling.ThemeVariant.Default, app.RequestedThemeVariant);
         Assert.Equal(app.ActualThemeVariant == global::Avalonia.Styling.ThemeVariant.Dark, ThemeService.Current.IsDark);
     }
+
+    [AvaloniaFact]
+    public void A_theme_file_is_listed_applied_and_reloaded_when_it_is_saved()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "slang-ui-themes-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var file = Path.Combine(folder, "mine.yml");
+        File.WriteAllText(file, "name: Mine\nbase: dark\ncolors:\n  window: \"#101010\"\n");
+
+        ThemeService.UseFolder(folder);
+        Assert.Contains("Mine", ThemeService.Names);
+
+        var window = Open();
+        ThemeService.Apply(new UserSettings { Theme = "Mine" });
+        Assert.Equal("#101010", Hex(window.Background));
+
+        // Saving the file shows the new colour without any other action.
+        File.WriteAllText(file, "name: Mine\nbase: dark\ncolors:\n  window: \"#202020\"\n");
+        WaitFor(() => Hex(window.Background) == "#202020");
+
+        // A broken colour is reported and the old value of the base theme is used for it.
+        File.WriteAllText(file, "name: Mine\nbase: dark\ncolors:\n  window: nope\n");
+        WaitFor(() => ThemeService.Problems.Count > 0);
+        Assert.Equal(ThemePalette.DarkPalette.Colors["windowBackground"], Hex(window.Background));
+
+        // The file is removed while it is in use: back to Light.
+        File.Delete(file);
+        WaitFor(() => !ThemeService.Names.Contains("Mine"));
+        Assert.Equal(ThemePalette.LightPalette.Colors["windowBackground"], Hex(window.Background));
+    }
+
+    private static void WaitFor(Func<bool> condition)
+    {
+        var until = DateTime.UtcNow.AddSeconds(10);
+        while (!condition() && DateTime.UtcNow < until)
+        {
+            global::Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(50);
+        }
+
+        Assert.True(condition(), "the change was not picked up");
+    }
 }

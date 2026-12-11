@@ -1,0 +1,36 @@
+# Example theme. Copy this file, change the name and the colours, and it shows up in Preferences > Theme.
+name: Tokyo Night
+base: dark          # dark or light: every colour that is not listed below comes from it
+
+colors:
+  windowBackground: "#1a1b26"
+  sidebarBackground: "#16161e"
+  panelBackground: "#1f2335"
+  cardBackground: "#1f2335"
+  cardHover: "#292e42"
+  border: "#3b4261"
+  editorBackground: "#1a1b26"
+  accent: "#3d59a1"
+  accentHover: "#7aa2f7"
+  orange: "#ff9e64"
+  text: "#c0caf5"
+  mutedText: "#8089b3"
+  danger: "#f7768e"
+  dangerBackground: "#3b2030"
+  hover: "#292e42"
+  caret: "#c0caf5"
+  selection: "#364a82"
+  currentLine: "#292e42"
+  lineNumbers: "#737aa2"
+  outputBackground: "#16161e"
+  outputText: "#a9b1d6"
+  success: "#9ece6a"
+
+syntax:
+  comment: "#6c7596"
+  string: "#9ece6a"
+  number: "#ff9e64"
+  keyword: "#bb9af7"
+  function: "#7aa2f7"
+  identifier: "#c0caf5"
+  operator: "#89ddff"

@@ -11,7 +11,7 @@ public sealed class UserSettings
     public const int MinFontSize = 6;
     public const int MaxFontSize = 72;
 
-    /// <summary>"Light", "Dark" or "System" (follows the operating system).</summary>
+    /// <summary>"Light", "Dark", "System" (follows the operating system) or the name of a theme file.</summary>
     public string Theme { get; set; } = ThemePalette.Light;
 
     public string EditorFontFamily { get; set; } = DefaultFontFamily;
@@ -75,7 +75,8 @@ public sealed class UserSettings
             EditorFontFamily = DefaultFontFamily;
         }
 
-        if (Theme is not (ThemePalette.Light or ThemePalette.Dark or ThemePalette.System))
+        // A name that is not Light, Dark or System is a theme file; if the file is gone the IDE uses Light.
+        if (string.IsNullOrWhiteSpace(Theme))
         {
             Theme = ThemePalette.Light;
         }
